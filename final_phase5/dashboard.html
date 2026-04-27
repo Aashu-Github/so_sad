@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FitAI – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#3d1f7a;--purple2:#6b4bbd;--bg:#f5eeff;--sidebar:#3d1f7a;
+  --light:#c5b3ee;--panel:#ede6f8;--card:#fff;--muted:#8e7dbf;
+  --text:#1e0f40;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh;display:flex;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:180px;min-width:180px;background:var(--sidebar);display:flex;flex-direction:column;align-items:center;padding:20px 0;min-height:100vh;}
+.sb-logo{text-align:center;margin-bottom:24px;}
+.sb-logo-circle{width:72px;height:72px;background:#e8def8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 6px;}
+.sb-logo-text{color:#fff;font-size:14px;font-weight:800;}
+.sb-nav{width:100%;padding:0 12px;flex:1;}
+.sb-item{display:block;width:100%;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);cursor:pointer;border:none;background:none;text-align:left;transition:all .15s;margin-bottom:4px;}
+.sb-item:hover,.sb-item.active{background:rgba(255,255,255,0.18);color:#fff;}
+.sb-logout{margin:0 12px 20px;width:calc(100% - 24px);padding:10px;border-radius:10px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);background:none;border:1px solid rgba(255,255,255,0.2);cursor:pointer;transition:all .15s;}
+.sb-logout:hover{background:rgba(255,255,255,0.1);color:#fff;}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding:28px 28px 40px;}
+.page-section{display:none;}.page-section.active{display:block;}
+
+/* ── DASHBOARD PAGE ── */
+.welcome-title{font-size:26px;font-weight:900;color:var(--purple);margin-bottom:4px;}
+.welcome-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.macro-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}
+.macro-card{background:var(--card);border-radius:16px;padding:20px;text-align:center;box-shadow:0 2px 16px rgba(61,31,122,0.08);border:1.5px solid var(--light);}
+.macro-ring-wrap{position:relative;width:90px;height:90px;margin:0 auto 10px;}
+.macro-ring-wrap svg{transform:rotate(-90deg);}
+.macro-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.macro-val{font-size:18px;font-weight:900;color:var(--purple);}
+.macro-label{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px;}
+.next-meal-card{background:var(--card);border-radius:16px;padding:20px;display:flex;gap:20px;align-items:center;box-shadow:0 2px 16px rgba(61,31,122,0.08);border:1.5px solid var(--light);margin-bottom:20px;}
+.next-meal-img{width:100px;height:80px;border-radius:12px;object-fit:cover;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;}
+.next-meal-title{font-size:18px;font-weight:800;color:var(--purple);margin-bottom:4px;}
+.next-meal-sub{font-size:13px;color:var(--muted);margin-bottom:12px;}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.quick-card{background:var(--card);border-radius:14px;padding:16px;text-align:center;cursor:pointer;border:1.5px solid var(--light);transition:all .15s;box-shadow:0 2px 10px rgba(61,31,122,0.06);}
+.quick-card:hover{border-color:var(--purple);transform:translateY(-2px);}
+.quick-icon{font-size:28px;margin-bottom:8px;}
+.quick-label{font-size:13px;font-weight:700;color:var(--purple);}
+
+/* ── CARDS ── */
+.section-card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 2px 16px rgba(61,31,122,0.08);border:1.5px solid var(--light);}
+.section-title{font-size:18px;font-weight:800;color:var(--purple);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:700px){.macro-row,.grid2,.quick-grid{grid-template-columns:1fr;}.sidebar{display:none;}}
+
+/* ── PROGRESS BARS ── */
+.prog-row{margin-bottom:10px;}
+.prog-header{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;}
+.prog-bar{height:9px;background:var(--panel);border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:999px;transition:width .5s;}
+
+/* ── FORM FIELDS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.field input,.field select{width:100%;padding:10px 14px;border:1.5px solid var(--light);border-radius:10px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);background:#fff;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus{border-color:var(--purple);}
+
+/* ── BUTTONS ── */
+.btn{padding:12px 24px;border-radius:12px;border:none;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:all .15s;}
+.btn-primary{background:var(--purple);color:#fff;}.btn-primary:hover{background:var(--purple2);}
+.btn-outline{background:transparent;border:2px solid var(--purple);color:var(--purple);}.btn-outline:hover{background:var(--purple);color:#fff;}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-red{background:#fef2f2;border:1.5px solid #fecaca;color:var(--red);}
+
+/* ── STAT MINI ── */
+.stat-pill{background:var(--panel);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--light);}
+.stat-pill-val{font-size:20px;font-weight:900;color:var(--purple);}
+.stat-pill-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+/* ── RECIPE LIST ── */
+.recipe-list{background:#e8dff5;border-radius:14px;padding:10px;min-height:200px;}
+.recipe-row{background:#ede8f8;border-radius:10px;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:background .15s;}
+.recipe-row:hover{background:#e2daf4;}
+.recipe-row:last-child{margin-bottom:0;}
+.recipe-emoji{width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.recipe-row-name{font-size:14px;font-weight:700;color:var(--text);}
+.recipe-row-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.heart-btn{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);flex-shrink:0;padding:2px;}
+.heart-btn.liked{color:var(--red);}
+.add-btn-green{background:var(--green);color:#fff;border:none;border-radius:8px;width:28px;height:28px;font-size:18px;font-weight:900;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:opacity .15s;}
+.add-btn-green:hover{opacity:.8;}
+
+/* ══════════════════════════════════════════
+   WEEKLY PLANNER — enhanced styles
+   ══════════════════════════════════════════ */
+
+/* Summary bar */
+.wp-summary-bar{display:flex;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:14px;padding:12px 16px;margin-bottom:14px;border:1.5px solid var(--light);}
+.wp-summary-item{flex:1;min-width:80px;text-align:center;}
+.wp-summary-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.wp-summary-value{font-size:16px;font-weight:900;color:var(--purple);}
+.wp-summary-divider{width:1px;background:var(--light);opacity:.5;margin:4px 0;}
+
+/* Week nav */
+.wp-week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.wp-nav-btn{width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;background:var(--purple);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(61,31,122,0.18);transition:background .15s,transform .1s;}
+.wp-nav-btn:hover{background:var(--purple2);transform:scale(1.06);}
+.wp-week-label{font-size:13px;font-weight:800;color:var(--muted);}
+.wp-header-actions{display:flex;gap:8px;}
+.wp-icon-btn{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--purple);color:#fff;box-shadow:0 3px 10px rgba(61,31,122,0.18);transition:transform .15s,background .15s;}
+.wp-icon-btn:hover{transform:scale(1.1);background:var(--purple2);}
+.wp-icon-btn.active{background:#c0392b;}
+
+/* Grid */
+.wp-grid-wrap{background:var(--panel);border-radius:18px;padding:12px;overflow-x:auto;}
+.wp-grid{display:grid;grid-template-columns:90px repeat(3,1fr);gap:7px;min-width:500px;}
+.wp-col-header{background:var(--purple);color:#fff;border-radius:10px;padding:9px 6px;text-align:center;font-size:13px;font-weight:800;}
+.wp-col-header.meal-label{background:#ddd0ed;color:var(--muted);}
+.wp-row-label{background:#ddd0ed;border-radius:10px;padding:9px 6px;text-align:center;font-size:12px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+
+/* Meal cell */
+.wp-meal-cell{background:#eee5f8;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;position:relative;cursor:pointer;min-height:66px;border:2px solid transparent;transition:background .15s,transform .15s,box-shadow .15s,border-color .15s;}
+.wp-meal-cell:hover{background:#e0d0f4;transform:translateY(-2px);box-shadow:0 4px 14px rgba(61,31,122,0.12);}
+.wp-meal-cell.selected{border-color:var(--purple2);background:#c9a8f0;box-shadow:0 0 0 3px rgba(107,63,160,0.25);}
+.wp-meal-emoji{font-size:24px;flex-shrink:0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(61,31,122,0.12);}
+.wp-meal-info{flex:1;min-width:0;}
+.wp-meal-name{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px;}
+.wp-meal-meta{font-size:10px;font-weight:600;color:var(--muted);}
+
+/* Empty cell */
+.wp-meal-cell.empty{background:rgba(255,255,255,0.45);border:2px dashed var(--light);justify-content:center;flex-direction:column;gap:3px;}
+.wp-meal-cell.empty:hover{background:rgba(255,255,255,0.65);}
+.wp-plus-icon{font-size:20px;color:var(--light);}
+.wp-add-label{font-size:10px;font-weight:700;color:var(--light);}
+
+/* Remove btn (edit mode) */
+.wp-remove-btn{display:none;position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:none;background:#d94f4f;color:#fff;font-size:14px;font-weight:900;cursor:pointer;align-items:center;justify-content:center;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:transform .15s;}
+.wp-remove-btn:hover{transform:scale(1.15);}
+body.wp-edit-mode .wp-meal-cell:not(.empty) .wp-remove-btn{display:flex;}
+
+/* Cell animation */
+.wp-cell-anim{animation:wpFadeSlide .25s ease both;}
+@keyframes wpFadeSlide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Tag chips for generate modal */
+.wp-tag-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.wp-tag-chip{padding:5px 12px;border-radius:20px;border:2px solid var(--light);background:#fff;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;}
+.wp-tag-chip.selected{background:var(--purple);color:#fff;border-color:var(--purple);}
+
+/* Suggestion chips */
+.wp-suggestions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.wp-suggestion-chip{background:var(--panel);border:none;border-radius:20px;padding:4px 10px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s;}
+.wp-suggestion-chip:hover{background:var(--light);color:#fff;}
+
+/* Field error */
+.wp-field-error{font-size:11px;font-weight:700;color:var(--red);margin-top:-8px;margin-bottom:8px;display:none;}
+.wp-field-error.visible{display:block;}
+
+/* Confirm message */
+.wp-confirm-msg{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+.wp-confirm-highlight{font-weight:900;color:var(--text);}
+
+/* ══════════════════════════════════════════
+   END WEEKLY PLANNER STYLES
+   ══════════════════════════════════════════ */
+
+/* ── WEEKLY PLAN TABLE (legacy, kept for fallback) ── */
+.week-table{width:100%;border-collapse:separate;border-spacing:6px;}
+.week-table th{background:var(--panel);border-radius:8px;padding:8px;font-size:12px;font-weight:800;color:var(--purple);text-align:center;}
+.week-table td{background:#fff;border-radius:8px;padding:8px;font-size:11px;vertical-align:top;border:1px solid var(--light);min-width:90px;min-height:60px;}
+.add-meal-slot{background:#f5eeff;border:1.5px dashed var(--light);border-radius:8px;padding:8px;text-align:center;color:var(--muted);font-size:11px;cursor:pointer;transition:all .15s;}
+.add-meal-slot:hover{border-color:var(--purple);color:var(--purple);}
+
+/* ── PROFILE ── */
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--panel);border:3px solid var(--light);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:12px;}
+.profile-name{font-size:20px;font-weight:800;color:var(--text);}
+.profile-handle{font-size:13px;color:var(--muted);}
+.profile-stat{display:flex;flex-direction:column;gap:2px;}
+.profile-stat-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.profile-stat-val{font-size:16px;font-weight:800;color:var(--purple);}
+.diet-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:2px solid var(--light);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;margin:4px;background:#fff;}
+.diet-chip.active{background:var(--purple);color:#fff;border-color:var(--purple);}
+
+/* ── GOAL TRACKER ── */
+.day-goal-row{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:10px;border:1.5px solid var(--light);}
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+.badge-met{background:#dcfce7;color:#15803d;}
+.badge-over{background:#fef2f2;color:#dc2626;}
+.badge-partial{background:#fef9c3;color:#92400e;}
+.badge-empty{background:var(--panel);color:var(--muted);}
+.week-bar-wrap{display:flex;gap:6px;align-items:flex-end;height:70px;margin-bottom:6px;}
+.wbar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.wbar-fill{width:100%;border-radius:5px 5px 0 0;min-height:4px;}
+.wbar-lbl{font-size:9px;font-weight:700;color:var(--muted);}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(74,34,112,.5);z-index:200;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px;border:2px solid var(--purple);padding:28px;max-width:460px;width:92%;max-height:85vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:800;color:var(--purple);margin-bottom:16px;}
+.modal-close{width:100%;margin-top:14px;background:var(--purple);color:#fff;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;}
+.nutr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.nutr-card{background:var(--panel);border-radius:10px;padding:10px 6px;text-align:center;border:1px solid var(--light);}
+.nutr-val{font-size:16px;font-weight:800;color:var(--purple);}
+.nutr-lbl{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;}
+.ing-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.ing-chip{background:var(--panel);border:1px solid var(--light);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--text);}
+
+/* Shared modal field style used inside wp modals */
+.modal-bg .wp-field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.modal-bg .wp-field input,.modal-bg .wp-field select{width:100%;padding:9px 12px;border:2px solid var(--light);border-radius:10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--text);outline:none;margin-bottom:12px;transition:border-color .2s;background:#fff;}
+.modal-bg .wp-field input:focus,.modal-bg .wp-field select:focus{border-color:var(--purple2);}
+
+.wp-modal-actions{display:flex;gap:10px;margin-top:6px;}
+.wp-btn-primary{flex:1;padding:11px;background:var(--purple);color:#fff;border:none;border-radius:30px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:background .2s,transform .1s;}
+.wp-btn-primary:hover{background:var(--purple2);transform:translateY(-1px);}
+.wp-btn-primary:disabled{opacity:.6;cursor:default;transform:none;}
+.wp-btn-cancel{flex:1;padding:11px;background:var(--panel);color:var(--muted);border:none;border-radius:30px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s;}
+.wp-btn-cancel:hover{background:#ddd0ed;}
+.wp-btn-danger{flex:1;padding:11px;background:#d94f4f;color:#fff;border:none;border-radius:30px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s;}
+.wp-btn-danger:hover{background:#b83c3c;}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;gap:8px;margin-bottom:14px;}
+.search-input{flex:1;padding:10px 14px 10px 38px;border:1.5px solid var(--light);border-radius:999px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);background:#fff;outline:none;transition:border-color .2s;position:relative;}
+.search-input:focus{border-color:var(--purple);}
+.search-wrap{flex:1;position:relative;}
+.search-wrap .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.fchip{padding:5px 12px;border-radius:999px;border:1.5px solid var(--light);background:#fff;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;}
+.fchip.active{background:var(--purple);color:#fff;border-color:var(--purple);}
+.pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted);}
+.page-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;padding:4px 8px;border-radius:8px;transition:all .15s;}
+.page-btn:hover:not(:disabled){color:var(--purple);background:var(--panel);}
+.page-btn:disabled{opacity:.3;cursor:default;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e0f40;color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.err-msg{color:var(--red);font-size:13px;font-weight:700;margin-bottom:8px;display:none;}
+.ai-card{background:var(--panel);border:1.5px solid var(--light);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.ai-card:hover{border-color:var(--purple);}
+.ai-card-name{font-size:14px;font-weight:700;}
+.ai-card-why{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.in-lib{color:#15803d;font-size:11px;font-weight:700;}
+.new-idea{color:var(--red);font-size:11px;font-weight:700;}
+.ai-error{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;color:#dc2626;font-size:13px;font-weight:600;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-circle" style="overflow:hidden;padding:0;"><img src="/static/images/fitai logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" onerror="this.style.display='none';this.insertAdjacentText('afterend','🍎')"/></div>
+    <div class="sb-logo-text">FitAI</div>
+  </div>
+  <nav class="sb-nav">
+    <button data-nav="dashboard" class="sb-item active" onclick="nav('dashboard')">Dashboard</button>
+    <button data-nav="recipes" class="sb-item" onclick="nav('recipes')">Recipes</button>
+    <button data-nav="recipe-search" class="sb-item" onclick="nav('recipe-search')">Recipe Search</button>
+    <button data-nav="favorites" class="sb-item" onclick="nav('favorites')">Favorite Recipes</button>
+    <button data-nav="recent" class="sb-item" onclick="navRecent()">Recent Recipes</button>
+    <button data-nav="weekly" class="sb-item" onclick="nav('weekly')">Weekly Plan</button>
+    <button data-nav="tracker" class="sb-item" onclick="nav('tracker')">Tracker</button>
+    <button data-nav="goals" class="sb-item" onclick="nav('goals')">Goals</button>
+    <button data-nav="profile-settings" class="sb-item" onclick="nav('profile-settings')">Profile Settings</button>
+  </nav>
+  <button class="sb-logout" onclick="doLogout()">Log Out</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="main-content" style="visibility:hidden">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page-section" id="sec-dashboard">
+    <div class="welcome-title" id="welcome-name">Welcome Back!</div>
+    <div class="welcome-sub">Here is your fitness summary for today.</div>
+    <div class="macro-row">
+      <div class="macro-card">
+        <div class="macro-ring-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#e8dff5" stroke-width="9"/>
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#ef4444" stroke-width="9"
+              stroke-dasharray="0 214" stroke-linecap="round" id="ring-cal"/>
+          </svg>
+          <div class="macro-center"><div class="macro-val" id="ring-cal-val">0</div></div>
+        </div>
+        <div class="macro-label">Calories</div>
+      </div>
+      <div class="macro-card">
+        <div class="macro-ring-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#e8dff5" stroke-width="9"/>
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#3d1f7a" stroke-width="9"
+              stroke-dasharray="0 214" stroke-linecap="round" id="ring-pro"/>
+          </svg>
+          <div class="macro-center"><div class="macro-val" id="ring-pro-val">0g</div></div>
+        </div>
+        <div class="macro-label">Protein</div>
+      </div>
+      <div class="macro-card">
+        <div class="macro-ring-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#e8dff5" stroke-width="9"/>
+            <circle cx="45" cy="45" r="34" fill="none" stroke="#ef4444" stroke-width="9"
+              stroke-dasharray="0 214" stroke-linecap="round" id="ring-carb"/>
+          </svg>
+          <div class="macro-center"><div class="macro-val" id="ring-carb-val">0g</div></div>
+        </div>
+        <div class="macro-label">Carbs</div>
+      </div>
+    </div>
+    <div class="next-meal-card" id="next-meal-card" style="cursor:pointer" onclick="document.getElementById('next-meal-btn').click()">
+      <div class="next-meal-img" id="next-meal-emoji">🍽️</div>
+      <div>
+        <div class="next-meal-title" id="next-meal-title">Next Meal: Lunch</div>
+        <div class="next-meal-sub" id="next-meal-sub">Log a meal to see your next suggestion</div>
+        <button class="btn btn-primary btn-sm" id="next-meal-btn" onclick="event.stopPropagation()">View Full Recipe</button>
+      </div>
+    </div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="nav('weekly')"><div class="quick-icon">🗓️</div><div class="quick-label">Weekly Plan</div></div>
+      <div class="quick-card" onclick="nav('tracker')"><div class="quick-icon">📊</div><div class="quick-label">Log Meal</div></div>
+      <div class="quick-card" onclick="nav('recipe-search')"><div class="quick-icon">🔍</div><div class="quick-label">Find Recipes</div></div>
+      <div class="quick-card" onclick="nav('goals')"><div class="quick-icon">🎯</div><div class="quick-label">My Goals</div></div>
+      <div class="quick-card" onclick="nav('favorites')"><div class="quick-icon">♥</div><div class="quick-label">Favorites</div></div>
+      <div class="quick-card" onclick="nav('profile-settings')"><div class="quick-icon">⚙️</div><div class="quick-label">Settings</div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       WEEKLY PLAN — full John UC-05/06 feature
+       ══════════════════════════════════════════ -->
+  <div class="page-section" id="sec-weekly">
+    <div class="section-card">
+
+      <!-- Title row with generate + edit buttons -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:22px;font-weight:900;color:var(--purple)">🗓️ Weekly Plan</div>
+        <div class="wp-header-actions">
+          <button class="wp-icon-btn" title="Generate meal plan" onclick="openGenerateModal()">✨</button>
+          <button class="wp-icon-btn" id="wp-editBtn" title="Edit mode" onclick="wpToggleEditMode()">✏️</button>
+        </div>
+      </div>
+
+      <!-- UC-Modify steps 6-7: live summary bar -->
+      <div class="wp-summary-bar">
+        <div class="wp-summary-item">
+          <div class="wp-summary-label">Weekly Calories</div>
+          <div class="wp-summary-value" id="wp-sumCals">—</div>
+        </div>
+        <div class="wp-summary-divider"></div>
+        <div class="wp-summary-item">
+          <div class="wp-summary-label">Avg / Day</div>
+          <div class="wp-summary-value" id="wp-sumAvgCals">—</div>
+        </div>
+        <div class="wp-summary-divider"></div>
+        <div class="wp-summary-item">
+          <div class="wp-summary-label">Meals Planned</div>
+          <div class="wp-summary-value" id="wp-sumMeals">—</div>
+        </div>
+        <div class="wp-summary-divider"></div>
+        <div class="wp-summary-item">
+          <div class="wp-summary-label">Est. Weekly Cost</div>
+          <div class="wp-summary-value" id="wp-sumCost">—</div>
+        </div>
+      </div>
+
+      <!-- Week navigation -->
+      <div class="wp-week-nav">
+        <button class="wp-nav-btn" onclick="wpChangeWeek(-1)">&#8249;</button>
+        <span class="wp-week-label" id="wp-weekLabel"></span>
+        <button class="wp-nav-btn" onclick="wpChangeWeek(1)">&#8250;</button>
+      </div>
+
+      <!-- Meal grid -->
+      <div class="wp-grid-wrap">
+        <div class="wp-grid" id="wp-planGrid"></div>
+      </div>
+
+    </div>
+  </div>
+  <!-- ── END WEEKLY PLAN ── -->
+
+  <!-- ── RECIPES ── -->
+  <div class="page-section" id="sec-recipes">
+    <div class="section-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title" style="margin-bottom:0">🍽️ All Recipes</div>
+        <button class="btn btn-sm btn-outline" onclick="openFilterModal('recipes')">Filters</button>
+      </div>
+      <div id="recipe-active-filters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+      <div class="recipe-list" id="recipe-list-all"></div>
+      <div class="pagination">
+        <button class="page-btn" id="rp-prev" onclick="recipeChangePage(-1)">«&lt;</button>
+        <span id="rp-info">Page 1 of 1</span>
+        <button class="page-btn" id="rp-next" onclick="recipeChangePage(1)">&gt;»</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RECIPE SEARCH ── -->
+  <div class="page-section" id="sec-recipe-search">
+    <div class="section-card">
+      <div class="section-title">🔍 Recipe Search</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <div class="search-wrap" style="flex:1">
+          <span class="si">🔍</span>
+          <input class="search-input" id="rs-input" type="text" placeholder="Search Recipes"
+            oninput="rsSearchQuery=this.value.trim().toLowerCase();rsPage=1;renderSearch()"
+            style="padding-left:36px"/>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="openFilterModal('search')">Filters</button>
+      </div>
+      <div id="search-active-filters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+      <div class="recipe-list" id="rs-list"></div>
+      <div class="pagination">
+        <button class="page-btn" id="rs-prev" onclick="rsChangePage(-1)">«&lt;</button>
+        <span id="rs-info">Page 1 of 1</span>
+        <button class="page-btn" id="rs-next" onclick="rsChangePage(1)">&gt;»</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FAVORITE RECIPES ── -->
+  <div class="page-section" id="sec-favorites">
+    <div class="section-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title" style="margin-bottom:0">♥ Bookmarked Recipes</div>
+        <button class="btn btn-sm btn-outline" onclick="openFilterModal('favorites')">Filters</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div class="search-wrap" style="flex:1">
+          <span class="si">🔍</span>
+          <input class="search-input" id="fav-search-input" type="text" placeholder="Search favorites…"
+            oninput="favSearchQuery=this.value.trim().toLowerCase();favPage=1;renderFavorites()"
+            style="padding-left:36px"/>
+        </div>
+      </div>
+      <div id="fav-active-filters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+      <div class="recipe-list" id="fav-list"></div>
+      <div class="pagination">
+        <button class="page-btn" id="fav-prev" onclick="favChangePage(-1)">«&lt;</button>
+        <span id="fav-info">Page 1 of 1</span>
+        <button class="page-btn" id="fav-next" onclick="favChangePage(1)">&gt;»</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RECENT RECIPES ── -->
+  <div class="page-section" id="sec-recent">
+    <div class="section-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title" style="margin-bottom:0">🕐 Recently Viewed</div>
+        <button class="btn btn-sm btn-outline" onclick="historyLog=[];saveHistory([]);renderRecent();showToast('History cleared')">Clear</button>
+      </div>
+      <div class="recipe-list" id="recent-list"></div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE VIEW ── -->
+  <div class="page-section" id="sec-profile-settings">
+    <div class="grid2">
+      <div class="section-card">
+        <div style="font-size:18px;font-weight:800;color:var(--purple);margin-bottom:16px">My Profile</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <div class="profile-avatar" id="profile-avatar">👤</div>
+          <div>
+            <div class="profile-name" id="profile-display-name">—</div>
+            <div class="profile-handle" id="profile-handle">—</div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:16px">
+          <div class="profile-stat"><div class="profile-stat-lbl">Weight</div><div class="profile-stat-val" id="profile-weight">—</div></div>
+          <div class="profile-stat"><div class="profile-stat-lbl">Height</div><div class="profile-stat-val" id="profile-height">—</div></div>
+        </div>
+        <div class="profile-stat" style="margin-bottom:16px">
+          <div class="profile-stat-lbl">Email Address</div>
+          <div style="color:var(--purple2);font-weight:700;font-size:14px" id="profile-email">—</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-lbl">Daily Goal</div>
+          <div style="color:var(--purple);font-weight:800;font-size:14px" id="profile-goal">—</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="showEditProfile()">Edit Profile</button>
+      </div>
+      <div class="section-card" id="edit-profile-card" style="display:none">
+        <div style="font-size:18px;font-weight:800;color:var(--purple);margin-bottom:16px">Edit Settings</div>
+        <div class="err-msg" id="edit-err"></div>
+        <div class="form-grid">
+          <div class="field"><label>Full Name</label><input id="ep-name" type="text"/></div>
+          <div class="field"><label>Username</label><input id="ep-user" type="text"/></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Weight (lbs)</label><input id="ep-weight" type="text"/></div>
+          <div class="field"><label>Height (ft/in)</label><input id="ep-height" type="text" placeholder="6'0&quot;"/></div>
+        </div>
+        <div class="field" style="margin-bottom:12px"><label>Goal</label>
+          <select id="ep-goal">
+            <option>Maintain Weight</option>
+            <option>Lose Fat (Calorie Deficit)</option>
+            <option>Build Muscle (Calorie Surplus)</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:13px;font-weight:800;color:var(--purple);margin-bottom:8px">Dietary Preferences</div>
+          <div id="diet-chips"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline" onclick="cancelEditProfile()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRACKER ── -->
+  <div class="page-section" id="sec-tracker">
+    <div class="grid2">
+      <div class="section-card">
+        <div class="section-title">➕ Log a Meal</div>
+        <div class="form-grid">
+          <div class="field"><label>Meal Type</label><select id="log-type"><option>Breakfast</option><option selected>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+          <div class="field"><label>Food Name</label><input id="log-name" type="text" placeholder="e.g. Chicken Bowl"/></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Calories</label><input id="log-cal" type="number" placeholder="0" min="0"/></div>
+          <div class="field"><label>Protein (g)</label><input id="log-pro" type="number" placeholder="0" min="0"/></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Carbs (g)</label><input id="log-carb" type="number" placeholder="0" min="0"/></div>
+          <div class="field"><label>Fat (g)</label><input id="log-fat" type="number" placeholder="0" min="0"/></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="logMeal()">Log Meal</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">🍽️ Today's Food Log</div>
+        <div id="food-log-list"></div>
+      </div>
+    </div>
+    <div class="section-card" style="margin-top:0">
+      <div class="section-title">📊 Today's Progress</div>
+      <div id="tracker-progress"></div>
+    </div>
+  </div>
+
+  <!-- ── GOALS ── -->
+  <div class="page-section" id="sec-goals">
+    <div class="section-card">
+      <div class="section-title">📅 Weekly Calorie Overview</div>
+      <div class="week-bar-wrap" id="week-bar"></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:16px" id="week-bar-labels"></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px" id="week-stats"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">📆 Daily Goal Status — Last 7 Days</div>
+      <div id="daily-goals-list"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">⚙️ My Daily Goals</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px">
+        <div class="field"><label>Calories</label><input id="g-cal" type="number"/></div>
+        <div class="field"><label>Protein (g)</label><input id="g-pro" type="number"/></div>
+        <div class="field"><label>Carbs (g)</label><input id="g-carb" type="number"/></div>
+        <div class="field"><label>Fat (g)</label><input id="g-fat" type="number"/></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" onclick="saveGoals()">Save Goals</button>
+        <span id="goals-saved" style="display:none;color:var(--green);font-weight:700;font-size:13px">✓ Saved!</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     WEEKLY PLANNER MODALS
+     ══════════════════════════════════════════ -->
+
+<!-- UC-Generate: preferences + budget modal -->
+<div class="modal-bg" id="wp-generateOverlay" onclick="if(event.target===this)closeGenerateModal()">
+  <div class="modal" style="max-width:440px" onclick="event.stopPropagation()">
+    <div class="modal-title">✨ Generate Weekly Meal Plan</div>
+
+    <div class="wp-field">
+      <label>Dietary Preferences (select all that apply)</label>
+    </div>
+    <div class="wp-tag-grid" id="wp-tagGrid"></div>
+
+    <div class="wp-field">
+      <label>Weekly Food Budget ($)</label>
+      <input type="number" id="wp-inpBudget" placeholder="e.g. 100" min="10" max="500" value="100"/>
+    </div>
+    <div class="wp-field-error" id="wp-budgetError">Please enter a budget between $10 and $500.</div>
+
+    <div class="wp-field">
+      <label>Days to Generate</label>
+      <select id="wp-selDays">
+        <option value="3">3 days (Mon–Wed)</option>
+        <option value="5">5 days (Mon–Fri)</option>
+        <option value="7" selected>Full week (7 days)</option>
+      </select>
+    </div>
+
+    <div class="wp-modal-actions">
+      <button class="wp-btn-cancel" onclick="closeGenerateModal()">Cancel</button>
+      <button class="wp-btn-primary" id="wp-generatePlanBtn" onclick="generatePlan()">✨ Generate Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- UC-Modify: Add / Edit meal modal -->
+<div class="modal-bg" id="wp-editOverlay" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="wp-modalTitle">Add Meal</div>
+
+    <div class="wp-field">
+      <label>Day</label>
+      <select id="wp-selDay"></select>
+    </div>
+    <div class="wp-field">
+      <label>Meal Type</label>
+      <select id="wp-selMeal" onchange="wpUpdateMealSuggestions()">
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+        <option value="Snack">Snack</option>
+      </select>
+    </div>
+    <div class="wp-field">
+      <label>Quick Pick</label>
+      <div class="wp-suggestions" id="wp-suggestions"></div>
+    </div>
+    <div class="wp-field">
+      <label>Meal Name</label>
+      <input type="text" id="wp-inpName" placeholder="e.g. Chicken Bowl"/>
+    </div>
+    <div class="wp-field">
+      <label>Calories</label>
+      <input type="number" id="wp-inpCals" placeholder="e.g. 500" min="0"/>
+    </div>
+    <div class="wp-field">
+      <label>Est. Cost ($)</label>
+      <input type="number" id="wp-inpCost" placeholder="e.g. 8.00" min="0" step="0.50"/>
+    </div>
+    <div class="wp-field">
+      <label>Emoji</label>
+      <input type="text" id="wp-inpEmoji" placeholder="e.g. 🍗" maxlength="2"/>
+    </div>
+
+    <div class="wp-modal-actions">
+      <button class="wp-btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="wp-btn-primary" onclick="confirmSaveMeal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- UC-Modify step 3: confirm removal dialog -->
+<div class="modal-bg" id="wp-confirmOverlay" onclick="if(event.target===this)closeConfirmModal()">
+  <div class="modal" style="max-width:340px" onclick="event.stopPropagation()">
+    <div class="modal-title">Remove Meal?</div>
+    <p class="wp-confirm-msg">
+      Remove <span class="wp-confirm-highlight" id="wp-confirmMealName"></span>
+      from <span class="wp-confirm-highlight" id="wp-confirmMealSlot"></span>?
+      <br><br>The nutrition and cost summary will update automatically.
+    </p>
+    <div class="wp-modal-actions">
+      <button class="wp-btn-cancel" onclick="closeConfirmModal()">Keep It</button>
+      <button class="wp-btn-danger" onclick="confirmedRemove()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RECIPE DETAIL MODAL ── -->
+<div class="modal-bg" id="recipe-modal" onclick="closeModal('recipe-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <div style="font-size:52px" id="rm-emoji"></div>
+      <div><div style="font-size:19px;font-weight:800;color:var(--purple)" id="rm-name"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px" id="rm-tags"></div></div>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Nutrition per serving</div>
+    <div class="nutr-grid" id="rm-nutr"></div>
+    <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Ingredients</div>
+    <div class="ing-list" id="rm-ing"></div>
+    <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">How to make it</div>
+    <ol style="padding-left:18px;font-size:14px;line-height:1.7;color:#444;margin-bottom:12px" id="rm-steps"></ol>
+    <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+      <span style="font-size:13px;font-weight:700;color:#15803d;flex:1">➕ Add to Today's Tracker</span>
+      <select id="rm-meal-type" style="padding:6px 10px;border:1.5px solid #bbf7d0;border-radius:8px;font-size:13px;font-family:'Nunito',sans-serif;background:#fff;outline:none">
+        <option>Breakfast</option><option selected>Lunch</option><option>Dinner</option><option>Snack</option>
+      </select>
+      <button class="btn btn-sm btn-green" onclick="addCurrentToTracker()">Add</button>
+      <span id="rm-added" style="display:none;color:var(--green);font-size:12px;font-weight:700">✓ Added!</span>
+    </div>
+    <button class="modal-close" onclick="closeModalDirect('recipe-modal')">Close</button>
+  </div>
+</div>
+
+<!-- ── FILTER MODAL ── -->
+<div class="modal-bg" id="filter-modal" onclick="closeModal('filter-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Select Filters</div>
+    <div id="filter-modal-checks"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="applyFilters()">Apply</button>
+    <button class="modal-close btn-outline" style="background:transparent;border:2px solid var(--purple);color:var(--purple);margin-top:8px" onclick="closeModalDirect('filter-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── AI SEARCH MODAL ── -->
+<div class="modal-bg" id="ai-modal" onclick="closeModal('ai-modal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">✦ AI Recipe Finder</div>
+    <div id="ai-key-banner" style="border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border:1.5px solid #bbf7d0">
+      <span style="font-size:12px;font-weight:700;flex:1;color:#15803d" id="ai-key-label">🔑 Enter your free Gemini API key (one-time setup)</span>
+      <input id="ai-key-input" type="password" placeholder="Paste Gemini key here…" style="flex:1;min-width:140px;padding:7px 10px;border:1.5px solid #bbf7d0;border-radius:8px;font-size:12px;font-family:'Nunito',sans-serif;outline:none;background:#fff"/>
+      <button onclick="saveDashGeminiKey()" style="background:#22c55e;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer">Save Key</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5" id="ai-key-hint">Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--purple)">aistudio.google.com</a> → Create API Key. No credit card needed.</div>
+    <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Ingredients you have</div>
+    <textarea id="ai-ing" style="width:100%;background:var(--panel);border:1.5px solid var(--light);border-radius:10px;padding:12px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);resize:none;outline:none;min-height:80px;margin-bottom:12px" placeholder="e.g. chicken, spinach, lemon, garlic…"></textarea>
+    <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Dietary preferences (optional)</div>
+    <textarea id="ai-pref" style="width:100%;background:var(--panel);border:1.5px solid var(--light);border-radius:10px;padding:12px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);resize:none;outline:none;min-height:56px;margin-bottom:12px" placeholder="e.g. dairy-free, high protein…"></textarea>
+    <button class="btn btn-primary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px" id="ai-go-btn" onclick="runAI()"><span id="ai-go-text">✦ Find Recipes</span></button>
+    <div id="ai-results" style="margin-top:14px"></div>
+    <button class="modal-close btn-outline" style="background:transparent;border:2px solid var(--purple);color:var(--purple);margin-top:8px" onclick="closeModalDirect('ai-modal')">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// CONFIG & STATE
+// ════════════════════════════════════════════════════
+const API = 'http://localhost:5000';
+const STORAGE_KEY = 'fitai_v1';
+
+const ALL_TAGS = ["vegetarian","vegan","pescatarian","dairy-free","gluten-free","no-fish","no-shellfish","no-sesame-oil","no-soybeans","no-wheat","no-eggs","no-nuts"];
+const DIET_PREFS = ["High Protein","Vegan","Keto Friendly","Dairy-Free","Gluten-Free","Low Carb"];
+const DIET_PREF_TO_TAG = {'Vegan':'vegan','Vegetarian':'vegetarian','Pescatarian':'pescatarian','Dairy-Free':'dairy-free','Gluten-Free':'gluten-free','High Protein':null,'Keto Friendly':null,'Low Carb':null};
+
+function scoreRecipe(r, goal) {
+  const cal = parseInt(r.nutrition && r.nutrition.calories != null ? r.nutrition.calories : (r.calories||0)) || 0;
+  const pro = parseInt(String((r.nutrition && r.nutrition.protein)||r.protein||'0').replace('g','')) || 0;
+  const fat = parseInt(String((r.nutrition && r.nutrition.fat)    ||r.fat    ||'0').replace('g','')) || 0;
+  const g = (goal||'').toLowerCase();
+  if (g.includes('lose')||g.includes('cut')||g.includes('deficit')) return -(cal + fat*2);
+  if (g.includes('muscle')||g.includes('gain')||g.includes('bulk')||g.includes('surplus')) return pro;
+  return -Math.abs(cal - 300);
+}
+
+function getUserDietTags() {
+  let prefs = [];
+  try { prefs = JSON.parse(currentUser.dietary_prefs || '[]'); } catch(_) {}
+  return (Array.isArray(prefs) ? prefs : [])
+    .map(p => DIET_PREF_TO_TAG.hasOwnProperty(p) ? DIET_PREF_TO_TAG[p] : p.toLowerCase().replace(/\s+/g,'-'))
+    .filter(t => t && ALL_TAGS.includes(t));
+}
+
+function rankAndFilter(recipes, extraFilters) {
+  const allActive = new Set([...getUserDietTags(), ...(extraFilters || [])]);
+  let result = allActive.size ? recipes.filter(r => [...allActive].every(f => (r.tags||[]).includes(f))) : [...recipes];
+  return result.sort((a, b) => scoreRecipe(b, currentUser.goal) - scoreRecipe(a, currentUser.goal));
+}
+const FULL_DAYS  = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MEAL_TYPES = ["Breakfast","Lunch","Dinner","Snack"];
+const PER_PAGE   = 5;
+
+let currentUser  = JSON.parse(localStorage.getItem('fitai_user') || 'null');
+if (!currentUser) {
+  currentUser = {id:1, display_name:'Guest', username:'guest', email:'guest@fitai.com', weight:'', height:'', goal:'Maintain Weight', dietary_prefs:'[]'};
+  localStorage.setItem('fitai_user', JSON.stringify(currentUser));
+}
+let allRecipes   = [];
+// Restore likedIds from localStorage cache immediately so hearts show correctly before API responds
+let likedIds     = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}').likedIds||[]);
+let historyLog   = loadHistory();
+let searchTab    = 'search';
+let searchResults= [];
+let favFilters   = new Set();
+let favSearchQuery = '';
+let pendingFilters=new Set();
+let recipeFilters= new Set();
+let searchFilters= new Set();
+let rsSearchQuery= '';
+let filterContext = 'favorites'; // which tab opened the filter modal
+let rPage=1, favPage=1, rsPage=1;
+let editMode     = false;
+let currentDetailRecipe = null;
+let goals        = {cal:2000,protein:150,carbs:200,fat:65};
+
+function loadLog(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}').log||{};}catch{return{};}}
+function saveLog(log){const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');s.log=log;localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function saveLiked(){const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');s.likedIds=[...likedIds];localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
+function loadHistory(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}').history||[];}catch{return[];}}
+function saveHistory(h){const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');s.history=h.slice(0,50);localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function nav(id){
+  document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById('sec-'+id);
+  if(sec)sec.classList.add('active');
+  const activeBtn=document.querySelector(`.sb-item[data-nav="${id}"]`);
+  if(activeBtn)activeBtn.classList.add('active');
+  const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');s.activeTab=id;localStorage.setItem(STORAGE_KEY,JSON.stringify(s));
+  if(id==='dashboard')renderDashboard();
+  if(id==='recipes')renderAllRecipes();
+  if(id==='favorites'){favSearchQuery='';const el=document.getElementById('fav-search-input');if(el)el.value='';renderFavorites();}
+  if(id==='recipe-search'){rsSearchQuery='';const el=document.getElementById('rs-input');if(el)el.value='';renderSearch();}
+  if(id==='tracker')renderTracker();
+  if(id==='goals')renderGoals();
+  if(id==='weekly')wpFetchWeekPlan();
+  if(id==='profile-settings')renderProfile();
+  if(id==='recent')renderRecent();
+}
+function navRecent(){ nav('recent'); }
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+async function init(){
+  document.getElementById('welcome-name').textContent=`Welcome Back, ${currentUser.display_name||currentUser.username}!`;
+
+  // Load goals from server (source of truth); fall back to localStorage cache
+  try{const r=await api('GET','/api/goals');if(r.cal)goals=r;}
+  catch(_){const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');if(s.goals)goals=s.goals;}
+
+  // Load recipes
+  await loadRecipes();
+
+  // Load favorites from server so hearts persist across login/logout
+  try{
+    const f=await api('GET','/api/favorites');
+    if(f.favorites){likedIds=new Set(f.favorites.map(r=>r.id));saveLiked();}
+  }catch(_){}
+
+  // Load nutrition log from server for today so tracker persists
+  try{
+    const today=todayKey();
+    const d=await api('GET',`/api/nutrition/day?date=${today}`);
+    if(d.entries&&d.entries.length){
+      const log=loadLog();
+      log[today]=d.entries.map(e=>({
+        type:e.meal_type,name:e.name,
+        cal:e.calories,pro:e.protein,carb:e.carbs,fat:e.fat,ts:e.ts,_id:e.id
+      }));
+      saveLog(log);
+    }
+  }catch(_){}
+
+  const savedTab=(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}').activeTab)||'dashboard';
+  nav(savedTab);
+  document.getElementById('main-content').style.visibility='visible';
+  buildDietChips();
+}
+
+async function loadRecipes(){
+  try{const r=await api('GET','/api/recipes?per_page=100');if(r.recipes)allRecipes=r.recipes;}
+  catch(_){allRecipes=LOCAL_RECIPES;}
+}
+
+async function api(method, path, body=null){
+  const opts={method,credentials:'include',headers:{}};
+  if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
+  const r=await fetch(API+path,opts);
+  return await r.json();
+}
+
+// ════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════
+function renderDashboard(){
+  const log=loadLog()[todayKey()]||[];
+  const totals=log.reduce((a,e)=>({cal:a.cal+(e.cal||e.calories||0),pro:a.pro+(e.pro||e.protein||0),carb:a.carb+(e.carb||e.carbs||0)}),{cal:0,pro:0,carb:0});
+  const circ=2*Math.PI*34;
+  function setRing(id,val,max,color){
+    const p=Math.min(val/Math.max(max,1),1);
+    document.getElementById(id).setAttribute('stroke-dasharray',`${p*circ} ${circ}`);
+    document.getElementById(id).setAttribute('stroke',color);
+  }
+  setRing('ring-cal',totals.cal,goals.cal,'#ef4444');
+  setRing('ring-pro',totals.pro,goals.protein,'#3d1f7a');
+  setRing('ring-carb',totals.carb,goals.carbs,'#ef4444');
+  document.getElementById('ring-cal-val').textContent=totals.cal;
+  document.getElementById('ring-pro-val').textContent=totals.pro+'g';
+  document.getElementById('ring-carb-val').textContent=totals.carb+'g';
+  const logged=new Set(log.map(e=>e.type||e.meal_type));
+  const next=MEAL_TYPES.find(t=>!logged.has(t))||'Dinner';
+  const suggestion=allRecipes[Math.floor(Math.random()*allRecipes.length)];
+  if(suggestion){
+    document.getElementById('next-meal-emoji').textContent=suggestion.emoji||'🍽️';
+    document.getElementById('next-meal-title').textContent=`Next Meal: ${next}`;
+    document.getElementById('next-meal-sub').textContent=suggestion.name;
+    document.getElementById('next-meal-btn').onclick=e=>{e.stopPropagation();openRecipeDetail(suggestion.id);};
+  }
+}
+
+// ════════════════════════════════════════════════════
+// RECIPES PAGE
+// ════════════════════════════════════════════════════
+function renderAllRecipes(){
+  const pillsEl=document.getElementById('recipe-active-filters');
+  if(pillsEl)pillsEl.innerHTML=[...recipeFilters].map(t=>`<span style="background:var(--purple);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700">${t} <span style="cursor:pointer;margin-left:4px" onclick="recipeFilters.delete('${t}');renderAllRecipes()">✕</span></span>`).join('');
+  const filtered=rankAndFilter(allRecipes, recipeFilters);
+  const total=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  if(rPage>total)rPage=total;
+  const slice=filtered.slice((rPage-1)*PER_PAGE,rPage*PER_PAGE);
+  document.getElementById('rp-info').textContent=`Page ${rPage} of ${total}`;
+  document.getElementById('rp-prev').disabled=rPage<=1;
+  document.getElementById('rp-next').disabled=rPage>=total;
+  document.getElementById('recipe-list-all').innerHTML=slice.map(r=>recipeRow(r,true)).join('');
+}
+function recipeChangePage(dir){const filtered=recipeFilters.size?allRecipes.filter(r=>[...recipeFilters].every(f=>(r.tags||[]).includes(f))):allRecipes;const total=Math.max(1,Math.ceil(filtered.length/PER_PAGE));rPage=Math.max(1,Math.min(rPage+dir,total));renderAllRecipes();}
+function recipeChangePage(dir){const filtered=recipeFilters.size?allRecipes.filter(r=>[...recipeFilters].every(f=>(r.tags||[]).includes(f))):allRecipes;const total=Math.max(1,Math.ceil(filtered.length/PER_PAGE));rPage=Math.max(1,Math.min(rPage+dir,total));renderAllRecipes();}
+
+function recipeRow(r,showAdd=true){
+  const liked=likedIds.has(r.id);
+  return`<div class="recipe-row" onclick="openRecipeDetail(${r.id})">
+    <button class="heart-btn${liked?' liked':''}" onclick="toggleHeart(${r.id},event)">${liked?'♥':'♡'}</button>
+    <div class="recipe-emoji">${r.emoji||'🍽️'}</div>
+    <div style="flex:1;min-width:0">
+      <div class="recipe-row-name">${r.name}</div>
+      <div class="recipe-row-sub">${r.calories||r.nutrition?.calories||''}${r.calories||r.nutrition?.calories?' kcal · ':''}Click to View Details</div>
+    </div>
+    ${showAdd?`<button class="add-btn-green" onclick="quickAddRecipe(${r.id},event)" title="Add to tracker">+</button>`:''}
+  </div>`;
+}
+
+function toggleHeart(id,e){
+  e.stopPropagation();
+  if(likedIds.has(id)){likedIds.delete(id);api('DELETE',`/api/favorites/${id}`).catch(()=>{});}
+  else{likedIds.add(id);api('POST',`/api/favorites/${id}`).catch(()=>{});}
+  saveLiked();
+  renderAllRecipes();renderFavorites();renderSearch();
+}
+
+function renderFavorites(){
+  const pillsEl=document.getElementById('fav-active-filters');
+  if(pillsEl)pillsEl.innerHTML=[...favFilters].map(t=>`<span style="background:var(--purple);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700">${t} <span style="cursor:pointer;margin-left:4px" onclick="favFilters.delete('${t}');renderFavorites()">✕</span></span>`).join('');
+  let favs=allRecipes.filter(r=>likedIds.has(r.id));
+  if(favFilters.size)favs=favs.filter(r=>[...favFilters].every(f=>(r.tags||[]).includes(f)));
+  if(favSearchQuery)favs=favs.filter(r=>r.name.toLowerCase().includes(favSearchQuery));
+  const total=Math.max(1,Math.ceil(favs.length/PER_PAGE));
+  if(favPage>total)favPage=total;
+  const slice=favs.slice((favPage-1)*PER_PAGE,favPage*PER_PAGE);
+  document.getElementById('fav-info').textContent=`Page ${favPage} of ${total}`;
+  document.getElementById('fav-prev').disabled=favPage<=1;
+  document.getElementById('fav-next').disabled=favPage>=total;
+  document.getElementById('fav-list').innerHTML=slice.length
+    ?slice.map(r=>`<div class="recipe-row" onclick="openRecipeDetail(${r.id})">
+        <button class="heart-btn liked" onclick="toggleHeart(${r.id},event)">♥</button>
+        <div class="recipe-emoji">${r.emoji||'🍽️'}</div>
+        <div style="flex:1"><div class="recipe-row-name">${r.name}</div><div class="recipe-row-sub">Click to View Details</div></div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <button style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted)" onclick="moveRecipe(${r.id},'up',event)">⌃</button>
+          <button style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted)" onclick="moveRecipe(${r.id},'down',event)">⌄</button>
+        </div>
+        <button class="add-btn-green" onclick="quickAddRecipe(${r.id},event)" title="Add to tracker">+</button>
+      </div>`).join('')
+    :favSearchQuery
+      ?`<div style="text-align:center;padding:40px;color:var(--muted);font-weight:700">🔍 No favorites match "${favSearchQuery}"</div>`
+      :`<div style="text-align:center;padding:40px;color:var(--muted);font-weight:700">♡ No bookmarks yet — heart a recipe!</div>`;
+}
+function favChangePage(dir){
+  let favs=allRecipes.filter(r=>likedIds.has(r.id));
+  if(favFilters.size)favs=favs.filter(r=>[...favFilters].every(f=>(r.tags||[]).includes(f)));
+  if(favSearchQuery)favs=favs.filter(r=>r.name.toLowerCase().includes(favSearchQuery));
+  const total=Math.max(1,Math.ceil(favs.length/PER_PAGE));
+  favPage=Math.max(1,Math.min(favPage+dir,total));
+  renderFavorites();
+}
+function openFilterModal(context){
+  filterContext = context || 'favorites';
+  const source = filterContext==='recipes' ? recipeFilters : filterContext==='search' ? searchFilters : favFilters;
+  pendingFilters=new Set(source);
+  document.getElementById('filter-modal-checks').innerHTML=ALL_TAGS.map(t=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <input type="checkbox" id="fmc-${t}" ${pendingFilters.has(t)?'checked':''} onchange="if(this.checked)pendingFilters.add('${t}');else pendingFilters.delete('${t}')" style="width:18px;height:18px;accent-color:var(--purple);cursor:pointer">
+      <label for="fmc-${t}" style="font-size:14px;font-weight:600;cursor:pointer">${t.charAt(0).toUpperCase()+t.slice(1).replace(/-/g,' ')}</label>
+    </div>`).join('');
+  document.getElementById('filter-modal').classList.add('open');
+}
+function applyFilters(){
+  if(filterContext==='recipes'){
+    recipeFilters=new Set(pendingFilters);rPage=1;renderAllRecipes();
+  } else if(filterContext==='search'){
+    searchFilters=new Set(pendingFilters);rsPage=1;renderSearch();
+  } else {
+    favFilters=new Set(pendingFilters);favPage=1;renderFavorites();
+  }
+  closeModalDirect('filter-modal');
+}
+
+function renderSearch(){
+  const pillsEl=document.getElementById('search-active-filters');
+  if(pillsEl)pillsEl.innerHTML=[...searchFilters].map(t=>`<span style="background:var(--purple);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700">${t} <span style="cursor:pointer;margin-left:4px" onclick="searchFilters.delete('${t}');rsPage=1;renderSearch()">✕</span></span>`).join('');
+  let base=rankAndFilter(allRecipes, searchFilters);
+  if(rsSearchQuery)base=base.filter(r=>r.name.toLowerCase().includes(rsSearchQuery));
+  const total=Math.max(1,Math.ceil(base.length/PER_PAGE));
+  if(rsPage>total)rsPage=total;
+  document.getElementById('rs-info').textContent=`Page ${rsPage} of ${total}`;
+  document.getElementById('rs-prev').disabled=rsPage<=1;
+  document.getElementById('rs-next').disabled=rsPage>=total;
+  document.getElementById('rs-list').innerHTML=base.length
+    ?base.slice((rsPage-1)*PER_PAGE,rsPage*PER_PAGE).map(r=>recipeRow(r,true)).join('')
+    :rsSearchQuery
+      ?`<div style="text-align:center;padding:40px;color:var(--muted);font-weight:700">🔍 No recipes match "${rsSearchQuery}"</div>`
+      :`<div style="text-align:center;padding:40px;color:var(--muted);font-weight:700">🔍 No recipes found</div>`;
+}
+function rsChangePage(dir){
+  let base=rankAndFilter(allRecipes,searchFilters);
+  if(rsSearchQuery)base=base.filter(r=>r.name.toLowerCase().includes(rsSearchQuery));
+  const total=Math.max(1,Math.ceil(base.length/PER_PAGE));
+  rsPage=Math.max(1,Math.min(rsPage+dir,total));
+  renderSearch();
+}
+
+async function openRecipeDetail(id){
+  let r=allRecipes.find(x=>x.id===id);if(!r)return;
+  historyLog.unshift({id,time:new Date()});
+  // Deduplicate and persist
+  const seen=new Set();historyLog=historyLog.filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;});
+  saveHistory(historyLog);
+  try{const d=await api('GET',`/api/recipes/${id}/details`);if(d.name)r={...r,...d,nutrition:d.nutrition||r.nutrition};}catch(_){}
+  currentDetailRecipe=r;
+  document.getElementById('rm-emoji').textContent=r.emoji||'🍽️';
+  document.getElementById('rm-name').textContent=r.name;
+  document.getElementById('rm-tags').innerHTML=(r.tags||[]).slice(0,4).map(t=>`<span style="background:var(--panel);border:1px solid var(--light);color:var(--purple2);font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">${t}</span>`).join('');
+  const n=r.nutrition||{calories:r.calories||0,protein:r.protein||'?',carbs:r.carbs||'?',fat:r.fat||'?'};
+  document.getElementById('rm-nutr').innerHTML=[['Cal',n.calories||n.cal||0],['Protein',n.protein||0],['Carbs',n.carbs||0],['Fat',n.fat||0]].map(([l,v])=>`<div class="nutr-card"><div class="nutr-val">${v}</div><div class="nutr-lbl">${l}</div></div>`).join('');
+  document.getElementById('rm-ing').innerHTML=(r.ingredients||[]).map(i=>`<span class="ing-chip">${i}</span>`).join('');
+  document.getElementById('rm-steps').innerHTML=(r.steps||[]).map(s=>`<li style="margin-bottom:6px">${s}</li>`).join('');
+  document.getElementById('rm-added').style.display='none';
+  document.getElementById('recipe-modal').classList.add('open');
+}
+function addCurrentToTracker(){
+  if(!currentDetailRecipe)return;
+  const type=document.getElementById('rm-meal-type').value;
+  addToLog(currentDetailRecipe,type);
+  document.getElementById('rm-added').style.display='inline';
+  setTimeout(()=>document.getElementById('rm-added').style.display='none',2500);
+  showToast(`✓ ${currentDetailRecipe.name} added to ${type}`);
+}
+
+function quickAddRecipe(id,e){
+  e.stopPropagation();
+  const r=allRecipes.find(x=>x.id===id);if(!r)return;
+  addToLog(r,'Lunch');
+  showToast(`✓ ${r.name} added to today's Tracker`);
+}
+function addToLog(r,type){
+  const n=r.nutrition||{};
+  const entry={type,name:r.emoji+' '+r.name,
+    cal:parseInt(n.calories||r.calories||0)||0,
+    pro:parseInt(String(n.protein||r.protein||0).replace('g',''))||0,
+    carb:parseInt(String(n.carbs||r.carbs||0).replace('g',''))||0,
+    fat:parseInt(String(n.fat||r.fat||0).replace('g',''))||0,ts:Date.now()};
+  const log=loadLog();if(!log[todayKey()])log[todayKey()]=[];
+  log[todayKey()].push(entry);saveLog(log);
+}
+
+function renderTracker(){
+  const log=loadLog()[todayKey()]||[];
+  const el=document.getElementById('food-log-list');
+  if(!log.length){el.innerHTML=`<div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No meals logged yet.</div>`;}
+  else{
+    const byType={};MEAL_TYPES.forEach(t=>byType[t]=[]);
+    log.forEach((e,i)=>{if(byType[e.type])byType[e.type].push({...e,i});});
+    el.innerHTML=MEAL_TYPES.map(type=>{
+      if(!byType[type].length)return'';
+      return`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--panel)">${type}</div>`
+        +byType[type].map(e=>`<div style="display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:8px;padding:8px 12px;margin-bottom:4px">
+          <span style="flex:1;font-size:13px;font-weight:700">${e.name}</span>
+          <span style="font-size:11px;color:var(--muted)">🔥${e.cal} P:${e.pro}g C:${e.carb}g</span>
+          <button onclick="deleteLogEntry(${e.i})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:15px">✕</button>
+        </div>`).join('')+'</div>';}).join('');}
+  const totals=log.reduce((a,e)=>({cal:a.cal+(e.cal||0),pro:a.pro+(e.pro||0),carb:a.carb+(e.carb||0),fat:a.fat+(e.fat||0)}),{cal:0,pro:0,carb:0,fat:0});
+  const pct=(v,m)=>Math.min(100,m>0?Math.round(v/m*100):0);
+  document.getElementById('tracker-progress').innerHTML=[
+    ['🔥 Calories','#ef4444',totals.cal,goals.cal,'kcal'],
+    ['🥩 Protein','#3b82f6',totals.pro,goals.protein,'g'],
+    ['🌾 Carbs','#f59e0b',totals.carb,goals.carbs,'g'],
+    ['🥑 Fat','#22c55e',totals.fat,goals.fat,'g'],
+  ].map(([lbl,color,val,max,unit])=>`<div class="prog-row">
+    <div class="prog-header"><span>${lbl}</span><span>${val} / ${max} ${unit}</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct(val,max)}%;background:${val>max*1.05?'var(--red)':color}"></div></div>
+  </div>`).join('');
+}
+function logMeal(){
+  const name=document.getElementById('log-name').value.trim();if(!name){document.getElementById('log-name').focus();return;}
+  const log=loadLog();const key=todayKey();if(!log[key])log[key]=[];
+  log[key].push({type:document.getElementById('log-type').value,name,
+    cal:parseInt(document.getElementById('log-cal').value)||0,
+    pro:parseInt(document.getElementById('log-pro').value)||0,
+    carb:parseInt(document.getElementById('log-carb').value)||0,
+    fat:parseInt(document.getElementById('log-fat').value)||0,ts:Date.now()});
+  saveLog(log);['log-name','log-cal','log-pro','log-carb','log-fat'].forEach(id=>document.getElementById(id).value='');
+  renderTracker();renderDashboard();showToast('✓ Meal logged!');
+}
+function deleteLogEntry(idx){const log=loadLog();const key=todayKey();if(log[key])log[key].splice(idx,1);saveLog(log);renderTracker();renderDashboard();}
+
+function renderGoals(){
+  document.getElementById('g-cal').value=goals.cal;
+  document.getElementById('g-pro').value=goals.protein;
+  document.getElementById('g-carb').value=goals.carbs;
+  document.getElementById('g-fat').value=goals.fat;
+  const log=loadLog();
+  const days7=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const k=d.toISOString().slice(0,10);const lbl=d.toLocaleDateString('en-US',{weekday:'short'});const entries=log[k]||[];const t=entries.reduce((a,e)=>({cal:a.cal+(e.cal||0),pro:a.pro+(e.pro||0),carb:a.carb+(e.carb||0),fat:a.fat+(e.fat||0)}),{cal:0,pro:0,carb:0,fat:0});return{k,lbl,t};});
+  const maxC=Math.max(goals.cal*1.3,...days7.map(d=>d.t.cal),1);
+  document.getElementById('week-bar').innerHTML=days7.map(d=>{const h=Math.round((d.t.cal/maxC)*64);const c=d.t.cal===0?'var(--panel)':d.t.cal<=goals.cal*1.05?'var(--green)':d.t.cal<=goals.cal*1.15?'var(--yellow)':'var(--red)';return`<div class="wbar-col"><span style="font-size:9px;color:var(--muted);font-weight:700">${d.t.cal||''}</span><div class="wbar-fill" style="height:${h}px;background:${c}"></div></div>`;}).join('');
+  document.getElementById('week-bar-labels').innerHTML=days7.map(d=>`<span>${d.lbl}</span>`).join('');
+  const total=days7.reduce((a,d)=>a+d.t.cal,0);const logged=days7.filter(d=>d.t.cal>0).length;const met=days7.filter(d=>d.t.cal>0&&d.t.cal<=goals.cal*1.1).length;
+  document.getElementById('week-stats').innerHTML=[
+    [`${total.toLocaleString()}`,'Total Calories','This week'],
+    [`${logged}/7`,'Days Logged','This week'],
+    [met,'Goals Met','Days on target'],
+    [logged?Math.round(total/logged):0,'Daily Avg','Calories'],
+  ].map(([v,l,s])=>`<div class="stat-pill"><div class="stat-pill-val">${v}</div><div class="stat-pill-lbl">${l}</div><div style="font-size:11px;color:var(--muted)">${s}</div></div>`).join('');
+  document.getElementById('daily-goals-list').innerHTML=[...days7].reverse().map(d=>{
+    const dateStr=new Date(d.k+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    let badge,icon;if(!d.t.cal){badge='badge-empty';icon='—';}else if(d.t.cal<=goals.cal*1.05&&d.t.pro>=goals.protein*0.85){badge='badge-met';icon='✅ Goal Met';}else if(d.t.cal>goals.cal*1.15){badge='badge-over';icon='⚠️ Over';}else{badge='badge-partial';icon='🟡 Partial';}
+    return`<div class="day-goal-row"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${d.t.cal?'10px':'0'}"><div style="font-size:14px;font-weight:800">${dateStr}</div><span class="badge ${badge}">${icon}</span></div>
+    ${d.t.cal?`<div class="prog-row" style="margin-bottom:6px"><div class="prog-header" style="font-size:12px"><span>🔥 Calories</span><span>${d.t.cal}/${goals.cal}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,d.t.cal/goals.cal*100)}%;background:${d.t.cal>goals.cal*1.1?'var(--red)':'var(--purple)'}"></div></div></div>
+    <div style="display:flex;gap:14px;font-size:12px;color:var(--muted)"><span>Protein: <strong style="color:${d.t.pro>=goals.protein*0.85?'var(--green)':'var(--red)'}">${d.t.pro}g</strong>/${goals.protein}g</span><span>Carbs: ${d.t.carb}g/${goals.carbs}g</span><span>Fat: ${d.t.fat}g/${goals.fat}g</span></div>`:'<div style="font-size:13px;color:var(--muted)">No meals logged.</div>'}</div>`;}).join('');
+}
+async function saveGoals(){
+  goals={cal:parseInt(document.getElementById('g-cal').value)||2000,protein:parseInt(document.getElementById('g-pro').value)||150,carbs:parseInt(document.getElementById('g-carb').value)||200,fat:parseInt(document.getElementById('g-fat').value)||65};
+  const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');s.goals=goals;localStorage.setItem(STORAGE_KEY,JSON.stringify(s));
+  try{await api('POST','/api/goals',{cal:goals.cal,protein:goals.protein,carbs:goals.carbs,fat:goals.fat});}catch(_){}
+  const sv=document.getElementById('goals-saved');sv.style.display='flex';setTimeout(()=>sv.style.display='none',2000);
+  renderGoals();renderDashboard();
+}
+
+function renderProfile(){
+  if(!currentUser)return;
+  document.getElementById('profile-display-name').textContent=currentUser.display_name||currentUser.username||'—';
+  document.getElementById('profile-handle').textContent=`@${currentUser.username||''}`;
+  document.getElementById('profile-weight').textContent=currentUser.weight||'Not set';
+  document.getElementById('profile-height').textContent=currentUser.height||'Not set';
+  document.getElementById('profile-email').textContent=currentUser.email||'—';
+  document.getElementById('profile-goal').textContent=currentUser.goal||'Maintain Weight';
+  document.getElementById('edit-profile-card').style.display='none';
+}
+function showEditProfile(){
+  document.getElementById('ep-name').value=currentUser.display_name||'';
+  document.getElementById('ep-user').value=currentUser.username||'';
+  document.getElementById('ep-weight').value=currentUser.weight||'';
+  document.getElementById('ep-height').value=currentUser.height||'';
+  document.getElementById('ep-goal').value=currentUser.goal||'Maintain Weight';
+  document.getElementById('edit-profile-card').style.display='block';
+  buildDietChips();
+}
+function cancelEditProfile(){document.getElementById('edit-profile-card').style.display='none';}
+function buildDietChips(){
+  const active=JSON.parse(currentUser.dietary_prefs||'[]');
+  document.getElementById('diet-chips').innerHTML=DIET_PREFS.map(p=>`<button class="diet-chip${active.includes(p)?' active':''}" onclick="toggleDiet('${p}',this)">${p}</button>`).join('');
+}
+function toggleDiet(p,el){el.classList.toggle('active');}
+async function saveProfile(){
+  const errEl=document.getElementById('edit-err');
+  errEl.style.display='none';errEl.textContent='';
+  const weight=document.getElementById('ep-weight').value.trim();
+  const height=document.getElementById('ep-height').value.trim();
+  if(!weight){errEl.textContent='No weight';errEl.style.display='block';return;}
+  if(!height){errEl.textContent='No height';errEl.style.display='block';return;}
+  const active=[...document.querySelectorAll('.diet-chip.active')].map(el=>el.textContent);
+  const fields={display_name:document.getElementById('ep-name').value,username:document.getElementById('ep-user').value,weight,height,goal:document.getElementById('ep-goal').value,dietary_prefs:JSON.stringify(active)};
+  try{
+    const r=await api('POST','/api/profile',fields);
+    if(r.error){errEl.textContent=r.error;errEl.style.display='block';return;}
+    if(r.user){currentUser={...currentUser,...r.user};localStorage.setItem('fitai_user',JSON.stringify(currentUser));}
+  }catch(_){currentUser={...currentUser,...fields};localStorage.setItem('fitai_user',JSON.stringify(currentUser));}
+  renderProfile();showToast('✓ Profile saved!');
+}
+async function moveRecipe(id,dir,e){e.stopPropagation();try{await api('POST',`/api/recipes/${id}/move`,{direction:dir});await loadRecipes();}catch(_){const arr=allRecipes;const idx=arr.findIndex(r=>r.id===id);if(dir==='up'&&idx>0)[arr[idx],arr[idx-1]]=[arr[idx-1],arr[idx]];if(dir==='down'&&idx<arr.length-1)[arr[idx],arr[idx+1]]=[arr[idx+1],arr[idx]];}renderFavorites();}
+
+// ════════════════════════════════════════════════════
+// AI SEARCH
+// ════════════════════════════════════════════════════
+function openAIModal(){refreshDashKeyBanner();document.getElementById('ai-modal').classList.add('open');}
+function getGeminiKey(){return localStorage.getItem('fitai_gemini_key')||'';}
+function setGeminiKey(k){localStorage.setItem('fitai_gemini_key',k.trim());}
+function saveDashGeminiKey(){const inp=document.getElementById('ai-key-input');const key=inp.value.trim();if(!key||key.startsWith('•')){showToast('Please paste your Gemini API key first.');return;}setGeminiKey(key);refreshDashKeyBanner();showToast('✓ Gemini key saved!');}
+function refreshDashKeyBanner(){const key=getGeminiKey();const banner=document.getElementById('ai-key-banner');const label=document.getElementById('ai-key-label');const hint=document.getElementById('ai-key-hint');const input=document.getElementById('ai-key-input');if(key){banner.style.background='#f0fdf4';banner.style.borderColor='#bbf7d0';label.style.color='#15803d';label.textContent='✓ Gemini API key saved — ready!';input.value='••••••••••••••••';hint.textContent='Key saved. To update, clear and paste a new one.';}else{banner.style.background='#fef2f2';banner.style.borderColor='#fecaca';label.style.color='#dc2626';label.textContent='🔑 Gemini API key required (free, one-time setup)';input.value='';hint.innerHTML='Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--purple)">aistudio.google.com</a> → Create API Key. No credit card needed.';}}
+async function runAI(){const ing=document.getElementById('ai-ing').value.trim();if(!ing){document.getElementById('ai-ing').focus();return;}const apiKey=getGeminiKey();if(!apiKey){document.getElementById('ai-results').innerHTML='<div class="ai-error">⚠️ Please enter your Gemini API key above first.</div>';return;}const pref=document.getElementById('ai-pref').value.trim();const btn=document.getElementById('ai-go-btn');document.getElementById('ai-go-text').innerHTML='<span class="spinner"></span> Finding…';btn.disabled=true;document.getElementById('ai-results').innerHTML='';const names=allRecipes.map(r=>r.name).join(', ');const prompt=`You are a recipe assistant. The user has these ingredients: "${ing}".${pref?` Their preferences: "${pref}".`:''}From this list of available recipes, recommend the 3 best matches:\n${names}\nYou may also suggest 1-2 new creative recipes using these ingredients.\nRespond ONLY with valid JSON (no markdown, no backticks):\n{"recommendations":[{"name":"Recipe Name","emoji":"🍳","inLibrary":true,"reason":"One sentence why."}]}`;try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});if(!res.ok){const ed=await res.json().catch(()=>({}));const em=ed?.error?.message||`HTTP ${res.status}`;if(res.status===400||res.status===403){localStorage.removeItem('fitai_gemini_key');refreshDashKeyBanner();}throw new Error(em);}const data=await res.json();const raw=data?.candidates?.[0]?.content?.parts?.[0]?.text||'';const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());const recs=parsed.recommendations||[];document.getElementById('ai-results').innerHTML=recs.length?recs.map(r=>{const match=allRecipes.find(x=>x.name.toLowerCase()===r.name.toLowerCase());return`<div class="ai-card" onclick="${match?`openRecipeDetail(${match.id});closeModalDirect('ai-modal')`:'void(0)'}"><div class="ai-card-name">${r.emoji} ${r.name} ${r.inLibrary&&match?'<span class="in-lib">✓ In library</span>':'<span class="new-idea">✦ New idea</span>'}</div><div class="ai-card-why">${r.reason}</div></div>`;}).join(''):`<div style="color:var(--muted);text-align:center;padding:16px">No matches — try different ingredients.</div>`;}catch(err){document.getElementById('ai-results').innerHTML=`<div class="ai-error">⚠️ ${err.message}</div>`;}btn.disabled=false;document.getElementById('ai-go-text').textContent='✦ Find Recipes';}
+
+// ════════════════════════════════════════════════════
+// MODAL HELPERS
+// ════════════════════════════════════════════════════
+function closeModal(id,e){if(e.target===document.getElementById(id))closeModalDirect(id);}
+function closeModalDirect(id){document.getElementById(id).classList.remove('open');}
+
+// ════════════════════════════════════════════════════
+// TOAST & LOGOUT
+// ════════════════════════════════════════════════════
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
+async function doLogout(){try{await api('POST','/api/logout');}catch(_){}localStorage.removeItem('fitai_user');window.location.href='login.html?logout=1';}
+
+// ════════════════════════════════════════════════════
+// RECENT RECIPES
+// ════════════════════════════════════════════════════
+function renderRecent(){
+  const seen=new Set();
+  const items=historyLog
+    .filter(e=>e.id)
+    .filter(e=>{if(seen.has(e.id))return false;seen.add(e.id);return true;})
+    .map(e=>allRecipes.find(r=>r.id===e.id))
+    .filter(Boolean);
+  document.getElementById('recent-list').innerHTML=items.length
+    ?items.map(r=>recipeRow(r,true)).join('')
+    :`<div style="text-align:center;padding:40px;color:var(--muted);font-weight:700">🕐 No recently viewed recipes yet.<br><span style="font-size:13px;font-weight:400">Browse Recipes or Recipe Search to get started.</span></div>`;
+}
+
+// ════════════════════════════════════════════════════
+// ══  WEEKLY PLANNER  ══  John UC-05 / UC-06
+// ════════════════════════════════════════════════════
+
+const WP_MEAL_TYPES  = ['Breakfast','Lunch','Dinner','Snack'];
+const WP_DAYS_PER_VIEW = 3;
+const WP_NUM_WEEKS   = 8;
+
+// Always compute the Monday of the CURRENT real week
+function wpCurrentMonday(){
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun,1=Mon,...
+  const diff = (day === 0) ? -6 : 1 - day; // shift to Monday
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diff);
+  mon.setHours(0,0,0,0);
+  return mon;
+}
+const WP_BASE_DATE = wpCurrentMonday();
+
+const WP_ALL_TAGS = [
+  'vegetarian','vegan','dairy-free','gluten-free',
+  'no-fish','no-shellfish','no-nuts','no-eggs','no-wheat'
+];
+
+// Recipe pool with cost data for auto-generation
+const WP_RECIPE_POOL = {
+  Breakfast: [
+    {name:'Oatmeal Bowl',      cals:200, cost:3.00, emoji:'🥣', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Eggs and Toast',    cals:350, cost:4.50, emoji:'🍳', tags:['vegetarian','no-fish','no-shellfish','no-nuts']},
+    {name:'Avocado Toast',     cals:300, cost:5.00, emoji:'🥑', tags:['vegetarian','vegan','dairy-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Greek Yogurt Bowl', cals:220, cost:3.50, emoji:'🫙', tags:['vegetarian','gluten-free','no-fish','no-shellfish','no-nuts']},
+    {name:'Smoothie Bowl',     cals:280, cost:4.00, emoji:'🍓', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+  ],
+  Lunch: [
+    {name:'Chicken Bowl',       cals:500, cost:9.00, emoji:'🍗', tags:['dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Turkey Salad',       cals:400, cost:8.00, emoji:'🥗', tags:['dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Soup & Sandwich',    cals:420, cost:6.50, emoji:'🥪', tags:['no-fish','no-shellfish','no-nuts']},
+    {name:'Veggie Buddha Bowl', cals:380, cost:7.00, emoji:'🥦', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Lentil Soup',        cals:320, cost:5.00, emoji:'🍲', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+  ],
+  Dinner: [
+    {name:'Salmon & Veggies',  cals:550, cost:14.00, emoji:'🐟', tags:['dairy-free','gluten-free','no-shellfish','no-nuts','no-eggs']},
+    {name:'Beef Tacos',        cals:600, cost:12.00, emoji:'🌮', tags:['dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs','no-wheat']},
+    {name:'Homemade Pizza',    cals:700, cost:10.00, emoji:'🍕', tags:['vegetarian','no-fish','no-shellfish','no-nuts']},
+    {name:'Chickpea Curry',    cals:480, cost:8.00,  emoji:'🍛', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+    {name:'Stir Fry Noodles',  cals:520, cost:9.00,  emoji:'🥢', tags:['vegetarian','no-fish','no-shellfish','no-nuts']},
+    {name:'Steak',             cals:650, cost:16.00, emoji:'🥩', tags:['dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+  ],
+  Snack: [
+    {name:'Apple & PB',        cals:200, cost:2.00, emoji:'🍎', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-eggs']},
+    {name:'Protein Bar',       cals:200, cost:2.50, emoji:'🍫', tags:['vegetarian','no-fish','no-shellfish']},
+    {name:'Protein Smoothie',  cals:300, cost:3.50, emoji:'🥤', tags:['vegetarian','gluten-free','no-fish','no-shellfish','no-nuts']},
+    {name:'Mixed Nuts',        cals:180, cost:1.50, emoji:'🥜', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-eggs']},
+    {name:'Hummus & Veggies',  cals:150, cost:2.00, emoji:'🥕', tags:['vegetarian','vegan','dairy-free','gluten-free','no-fish','no-shellfish','no-nuts','no-eggs']},
+  ],
+};
+
+// Weekly planner state
+let wpWeekOffset  = 0;
+let wpDayOffset   = 0;
+let wpPlanCache   = {};   // wpPlanCache[weekKey][day][mealType] = {name,cals,cost,emoji}
+let wpEditMode    = false;
+let wpSelectedTags= new Set();
+let wpRemoveCtx   = null;
+let wpEditCtx     = null;
+
+function wpWeekKey(o){ return `week_${o}`; }
+
+// ── API helpers ────────────────────────────────────────
+async function wpFetchWeekPlan(){
+  const wk=wpWeekKey(wpWeekOffset);
+  try{
+    const res=await fetch(`${API}/api/meal-plan?week=${wpWeekOffset}`);
+    const data=await res.json();
+    wpPlanCache[wk]=data;
+  }catch(e){
+    if(!wpPlanCache[wk])wpPlanCache[wk]={};
+  }
+  wpRender();
+  wpUpdateSummary();
+}
+
+async function wpApiSetMeal(w,day,type,entry){
+  const offset=parseInt(w.replace('week_',''));
+  if(!wpPlanCache[w])wpPlanCache[w]={};
+  if(!wpPlanCache[w][day])wpPlanCache[w][day]={};
+  wpPlanCache[w][day][type]=entry;
+  try{
+    await fetch(`${API}/api/meal-plan`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({week:offset,day,meal:type,entry})
+    });
+  }catch(e){}
+}
+
+async function wpApiRemoveMeal(w,day,type){
+  const offset=parseInt(w.replace('week_',''));
+  if(wpPlanCache[w]?.[day])delete wpPlanCache[w][day][type];
+  try{
+    await fetch(`${API}/api/meal-plan`,{
+      method:'DELETE',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({week:offset,day,meal:type})
+    });
+  }catch(e){}
+}
+
+function wpGetMeal(w,day,type){ return wpPlanCache[w]?.[day]?.[type]??null; }
+
+// ── Day / week helpers ─────────────────────────────────
+function wpGetWeekDays(weekOffset){
+  // Returns array of {name, date, label, key} for Mon–Sun of the offset week
+  const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const base = new Date(WP_BASE_DATE);
+  base.setDate(base.getDate() + weekOffset * 7);
+  return DAY_NAMES.map((name, i) => {
+    const d = new Date(base);
+    d.setDate(d.getDate() + i);
+    const key = `${name}_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+    const label = `${name} ${d.getMonth()+1}/${d.getDate()}`;
+    return { name, date: d, label, key };
+  });
+}
+function wpGetDayNames(offset){
+  return wpGetWeekDays(offset).map(d => d.label);
+}
+function wpGetVisibleDays(){
+  return wpGetWeekDays(wpWeekOffset).slice(wpDayOffset*WP_DAYS_PER_VIEW, wpDayOffset*WP_DAYS_PER_VIEW+WP_DAYS_PER_VIEW).map(d => d.label);
+}
+function wpGetWeekDateRange(){
+  const days = wpGetWeekDays(wpWeekOffset);
+  const base = days[0].date;
+  const end  = days[6].date;
+  const fmt  = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const vs   = wpDayOffset * WP_DAYS_PER_VIEW;
+  const weekLabel = wpWeekOffset === 0 ? 'This Week' : wpWeekOffset === 1 ? 'Next Week' : wpWeekOffset === -1 ? 'Last Week' : `Week of ${fmt(base)}`;
+  return `${weekLabel} · ${fmt(base)} – ${fmt(end)}  (Days ${vs+1}–${Math.min(vs+3,7)})`;
+}
+
+// ── UC-Modify steps 6-7: live summary ─────────────────
+function wpUpdateSummary(){
+  const wk=wpWeekKey(wpWeekOffset);
+  const allDays=wpGetDayNames(wpWeekOffset);
+  let totalCals=0,totalCost=0,mealCount=0,daysWithMeals=0,daysOverBudget=0;
+  const calGoal = goals.cal || 2000;
+  allDays.forEach(day=>{
+    let dayCals=0,dayHas=false;
+    WP_MEAL_TYPES.forEach(type=>{
+      const m=wpGetMeal(wk,day,type);
+      if(m){totalCals+=m.cals||0;dayCals+=m.cals||0;totalCost+=(m.cost??0);mealCount++;dayHas=true;}
+    });
+    if(dayHas){daysWithMeals++;if(dayCals>calGoal)daysOverBudget++;}
+  });
+  document.getElementById('wp-sumCals').textContent    =mealCount?totalCals.toLocaleString()+' kcal':'—';
+  document.getElementById('wp-sumAvgCals').textContent =daysWithMeals?Math.round(totalCals/daysWithMeals).toLocaleString()+' kcal (goal: '+calGoal+')':'—';
+  document.getElementById('wp-sumMeals').textContent   =mealCount?`${mealCount} / ${allDays.length*WP_MEAL_TYPES.length}`:'—';
+  document.getElementById('wp-sumCost').textContent    =mealCount?'$'+totalCost.toFixed(2):'—';
+  // Show over-budget warning if any days exceed goal
+  const existingWarn = document.getElementById('wp-budget-warn');
+  if(existingWarn) existingWarn.remove();
+  if(daysOverBudget > 0){
+    const warn = document.createElement('div');
+    warn.id = 'wp-budget-warn';
+    warn.style.cssText = 'background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;margin-top:8px';
+    warn.textContent = `⚠️ ${daysOverBudget} day${daysOverBudget>1?'s':''} exceed your daily calorie goal of ${calGoal} kcal`;
+    const summaryEl = document.getElementById('wp-summary');
+    if(summaryEl) summaryEl.appendChild(warn);
+  }
+}
+
+// ── Render grid ────────────────────────────────────────
+function wpRender(){
+  const wk=wpWeekKey(wpWeekOffset);
+  const visibleDayObjs=wpGetWeekDays(wpWeekOffset).slice(wpDayOffset*WP_DAYS_PER_VIEW, wpDayOffset*WP_DAYS_PER_VIEW+WP_DAYS_PER_VIEW);
+  const days=visibleDayObjs.map(d=>d.label);
+  document.getElementById('wp-weekLabel').textContent=wpGetWeekDateRange();
+  const grid=document.getElementById('wp-planGrid');
+  grid.innerHTML='';
+
+  // Compute per-day calorie totals for budget indicator
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayCalTotals = {};
+  days.forEach(day => {
+    let total = 0;
+    WP_MEAL_TYPES.forEach(type => { const m=wpGetMeal(wk,day,type); if(m) total += m.cals||0; });
+    dayCalTotals[day] = total;
+  });
+
+  // Header row: "Meal" label + day columns with budget bar
+  wpAppendCell(grid,'wp-col-header meal-label','Meal');
+  visibleDayObjs.forEach((dayObj, i) => {
+    const day = dayObj.label;
+    const dayTotal = dayCalTotals[day];
+    const budget = goals.cal || 2000;
+    const pct = Math.min(100, budget > 0 ? Math.round(dayTotal/budget*100) : 0);
+    const isToday = dayObj.date.toDateString() === today.toDateString();
+    const isOver = dayTotal > budget;
+    const barColor = isOver ? '#ef4444' : dayTotal > budget*0.85 ? '#f59e0b' : '#22c55e';
+    const cell = document.createElement('div');
+    cell.className = 'wp-col-header';
+    cell.innerHTML = `
+      <div style="font-weight:800;${isToday?'color:#3d1f7a;text-decoration:underline;':''}">${dayObj.name.slice(0,3)}</div>
+      <div style="font-size:10px;color:#8e7dbf;margin:2px 0">${dayObj.date.getMonth()+1}/${dayObj.date.getDate()}</div>
+      ${dayTotal > 0 ? `
+        <div style="font-size:10px;font-weight:800;color:${isOver?'#ef4444':'#8e7dbf'};margin-bottom:3px">${dayTotal}${isOver?'⚠️':''} / ${budget}</div>
+        <div style="height:4px;background:#ddd5ef;border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:2px;transition:width .3s"></div>
+        </div>
+      ` : `<div style="font-size:10px;color:#c5b3ee">0 / ${budget} cal</div>`}
+    `;
+    grid.appendChild(cell);
+  });
+
+  WP_MEAL_TYPES.forEach(type=>{
+    wpAppendCell(grid,'wp-row-label',type);
+    days.forEach(day=>{
+      const meal=wpGetMeal(wk,day,type);
+      const cell=document.createElement('div');
+      cell.className='wp-meal-cell wp-cell-anim'+(meal?'':' empty');
+
+      if(meal){
+        // null cost = unknown (library recipe with no price data), show nothing
+        // 0 = free, >0 = show price
+        const costStr = meal.cost != null ? ` · $${Number(meal.cost).toFixed(2)}` : '';
+        const safeName=meal.name.replace(/'/g,"\\'");
+        cell.innerHTML=`
+          <div class="wp-meal-emoji">${meal.emoji}</div>
+          <div class="wp-meal-info">
+            <div class="wp-meal-name">${meal.name}</div>
+            <div class="wp-meal-meta">${meal.cals} kcal${costStr}</div>
+          </div>
+          <button class="wp-remove-btn" onclick="event.stopPropagation();wpRequestRemove('${wk}','${day}','${type}','${safeName}')">−</button>
+        `;
+        cell.onclick=()=>wpOpenEditModal(cell,wk,day,type,meal);
+      }else{
+        cell.innerHTML=`<div class="wp-plus-icon">＋</div><div class="wp-add-label">Add Meal</div>`;
+        cell.onclick=()=>wpOpenAddModal(day,type);
+      }
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function wpAppendCell(parent,cls,text){
+  const el=document.createElement('div');el.className=cls;el.textContent=text;parent.appendChild(el);
+}
+
+// ── Week navigation ────────────────────────────────────
+function wpChangeWeek(dir){
+  wpDayOffset+=dir;
+  if(wpDayOffset<0){
+    wpWeekOffset--;
+    if(wpWeekOffset<0){wpWeekOffset=0;wpDayOffset=0;}
+    else{wpDayOffset=0;}
+  }
+  const maxDay=Math.ceil(7/WP_DAYS_PER_VIEW);
+  if(wpDayOffset>=maxDay){
+    wpWeekOffset++;
+    if(wpWeekOffset>=WP_NUM_WEEKS){wpWeekOffset=WP_NUM_WEEKS-1;wpDayOffset=maxDay-1;}
+    else{wpDayOffset=0;}
+  }
+  wpFetchWeekPlan();
+}
+
+// ── Edit mode ──────────────────────────────────────────
+function wpToggleEditMode(){
+  wpEditMode=!wpEditMode;
+  document.body.classList.toggle('wp-edit-mode',wpEditMode);
+  const btn=document.getElementById('wp-editBtn');
+  btn.classList.toggle('active',wpEditMode);
+  btn.title=wpEditMode?'Exit edit mode':'Edit mode';
+}
+
+// ── UC-Modify step 2: open edit modal with cell highlight ──
+function wpOpenEditModal(cellEl,wk,day,type,meal){
+  if(wpEditMode)return;
+  document.querySelectorAll('.wp-meal-cell.selected').forEach(c=>c.classList.remove('selected'));
+  cellEl.classList.add('selected');
+  wpEditCtx={wk,day,type};
+  document.getElementById('wp-modalTitle').textContent='Edit Meal';
+  wpPopulateDaySelect(day);
+  document.getElementById('wp-selDay').value =day;
+  document.getElementById('wp-selMeal').value=type;
+  document.getElementById('wp-inpName').value =meal.name;
+  document.getElementById('wp-inpCals').value =meal.cals;
+  document.getElementById('wp-inpCost').value =meal.cost||'';
+  document.getElementById('wp-inpEmoji').value=meal.emoji;
+  wpUpdateMealSuggestions();
+  document.getElementById('wp-editOverlay').classList.add('open');
+}
+
+function wpOpenAddModal(day,mealType){
+  wpEditCtx=null;
+  document.getElementById('wp-modalTitle').textContent='Add Meal';
+  wpPopulateDaySelect(day||wpGetVisibleDays()[0]);
+  document.getElementById('wp-selMeal').value =mealType||'Breakfast';
+  document.getElementById('wp-inpName').value ='';
+  document.getElementById('wp-inpCals').value ='';
+  document.getElementById('wp-inpCost').value ='';
+  document.getElementById('wp-inpEmoji').value='';
+  wpUpdateMealSuggestions();
+  document.getElementById('wp-editOverlay').classList.add('open');
+}
+
+function closeEditModal(){
+  document.getElementById('wp-editOverlay').classList.remove('open');
+  document.querySelectorAll('.wp-meal-cell.selected').forEach(c=>c.classList.remove('selected'));
+  wpEditCtx=null;
+}
+
+function wpPopulateDaySelect(selectedDay){
+  const sel=document.getElementById('wp-selDay');
+  sel.innerHTML='';
+  wpGetVisibleDays().forEach(d=>{
+    const opt=document.createElement('option');
+    opt.value=d;
+    // "Monday 4/20" → show as-is
+    opt.textContent=d;
+    if(d===selectedDay)opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+
+function wpUpdateMealSuggestions(){
+  const type=document.getElementById('wp-selMeal').value;
+  const allPoolEntries = Object.values(WP_RECIPE_POOL).flat();
+  function lookupCost(name){
+    const match=allPoolEntries.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    return match?match.cost:null;
+  }
+  // Real library recipes first, then pool-only fallbacks
+  const recipeSuggestions = allRecipes.map(r => {
+    const cost = lookupCost(r.name);
+    return {
+      name: r.name,
+      cals: parseInt(r.calories||r.nutrition?.calories||0)||0,
+      cost,
+      emoji: r.emoji||'🍽️',
+      fromLibrary: true
+    };
+  });
+  const poolFallbacks = (WP_RECIPE_POOL[type]||[]).filter(p=>!recipeSuggestions.find(r=>r.name===p.name));
+  const combined = [...recipeSuggestions, ...poolFallbacks];
+  document.getElementById('wp-suggestions').innerHTML = combined.slice(0,10).map(s=>{
+    const safe=s.name.replace(/'/g,"\\'");
+    const costVal = s.cost!=null ? s.cost : 0; // pass 0 if unknown, will be editable
+    const costLabel = s.cost!=null ? ` $${s.cost.toFixed(2)}` : '';
+    const badge = s.fromLibrary ? '<span style="font-size:9px;color:#15803d;font-weight:800"> ★</span>' : '';
+    return`<button class="wp-suggestion-chip" onclick="wpPickSuggestion('${safe}',${s.cals},${costVal},'${s.emoji}')">${s.emoji} ${s.name}${badge}${costLabel?`<span style='font-size:9px;color:#8e7dbf'> ${costLabel}</span>`:''}</button>`;
+  }).join('');
+}
+
+function wpPickSuggestion(name,cals,cost,emoji){
+  document.getElementById('wp-inpName').value =name;
+  document.getElementById('wp-inpCals').value =cals;
+  document.getElementById('wp-inpCost').value =cost;
+  document.getElementById('wp-inpEmoji').value=emoji;
+}
+
+// UC-Modify step 3: save confirmation
+async function confirmSaveMeal(){
+  const name =document.getElementById('wp-inpName').value.trim();
+  const cals =parseInt(document.getElementById('wp-inpCals').value)||0;
+  const cost =parseFloat(document.getElementById('wp-inpCost').value)||0;
+  const emoji=document.getElementById('wp-inpEmoji').value.trim()||'🍽️';
+  if(!name){alert('Please enter a meal name.');return;}
+
+  const day =document.getElementById('wp-selDay').value;
+  const type=document.getElementById('wp-selMeal').value;
+  const wk  =wpWeekKey(wpWeekOffset);
+
+  // Check if adding this meal would exceed the daily calorie goal
+  const budget = goals.cal || 2000;
+  let dayTotal = 0;
+  WP_MEAL_TYPES.forEach(t => {
+    // Don't count the slot being replaced
+    if(wpEditCtx && wpEditCtx.day===day && wpEditCtx.type===t) return;
+    const m = wpGetMeal(wk, day, t);
+    if(m) dayTotal += m.cals||0;
+  });
+  const newTotal = dayTotal + cals;
+  if(newTotal > budget) {
+    const ok = confirm(`⚠️ Adding "${name}" (${cals} kcal) would bring ${day.split(' ')[0]} to ${newTotal} kcal — ${newTotal-budget} kcal over your daily goal of ${budget}.\n\nSave anyway?`);
+    if(!ok) return;
+  }
+
+  if(wpEditCtx)await wpApiRemoveMeal(wpEditCtx.wk,wpEditCtx.day,wpEditCtx.type);
+  await wpApiSetMeal(wk,day,type,{name,cals,cost,emoji});
+
+  closeEditModal();
+  wpRender();
+  wpUpdateSummary(); // UC-Modify steps 6-7: recalculate immediately
+  showToast(`✓ ${name} saved to ${day.split(' ')[0]} ${type}`);
+}
+
+// UC-Modify step 3: confirm removal dialog
+function wpRequestRemove(wk,day,type,mealName){
+  wpRemoveCtx={wk,day,type};
+  document.getElementById('wp-confirmMealName').textContent=mealName;
+  document.getElementById('wp-confirmMealSlot').textContent=day.split(' ')[0]+' '+type;
+  document.getElementById('wp-confirmOverlay').classList.add('open');
+}
+
+async function confirmedRemove(){
+  if(!wpRemoveCtx)return;
+  await wpApiRemoveMeal(wpRemoveCtx.wk,wpRemoveCtx.day,wpRemoveCtx.type);
+  closeConfirmModal();
+  wpRender();
+  wpUpdateSummary(); // UC-Modify steps 6-7: recalculate immediately
+  showToast('✓ Meal removed');
+}
+
+function closeConfirmModal(){
+  document.getElementById('wp-confirmOverlay').classList.remove('open');
+  wpRemoveCtx=null;
+}
+
+// UC-Generate steps 2-7
+function openGenerateModal(){
+  document.getElementById('wp-tagGrid').innerHTML=WP_ALL_TAGS.map(tag=>{
+    const label=tag.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    const sel=wpSelectedTags.has(tag)?' selected':'';
+    return`<button class="wp-tag-chip${sel}" onclick="wpToggleTag('${tag}',this)">${label}</button>`;
+  }).join('');
+  document.getElementById('wp-budgetError').classList.remove('visible');
+  document.getElementById('wp-generateOverlay').classList.add('open');
+}
+
+function closeGenerateModal(){
+  document.getElementById('wp-generateOverlay').classList.remove('open');
+}
+
+function wpToggleTag(tag,btn){
+  wpSelectedTags.has(tag)?wpSelectedTags.delete(tag):wpSelectedTags.add(tag);
+  btn.classList.toggle('selected',wpSelectedTags.has(tag));
+}
+
+async function generatePlan(){
+  const budget=parseFloat(document.getElementById('wp-inpBudget').value);
+  const errEl=document.getElementById('wp-budgetError');
+  if(!budget||budget<10||budget>500){errEl.classList.add('visible');return;}
+  errEl.classList.remove('visible');
+
+  const numDays=parseInt(document.getElementById('wp-selDays').value);
+  const btn=document.getElementById('wp-generatePlanBtn');
+  btn.innerHTML='<span class="spinner"></span> Generating…';
+  btn.disabled=true;
+
+  const wk=wpWeekKey(wpWeekOffset);
+  const allDays=wpGetDayNames(wpWeekOffset).slice(0,numDays);
+  const calGoalPerDay = goals.cal || 2000;
+  let weekCost=0;
+  const budgetPerMeal=budget/(numDays*WP_MEAL_TYPES.length);
+
+  // Build a combined pool from real allRecipes + WP_RECIPE_POOL
+  // WP_RECIPE_POOL is keyed by meal type, so we use ALL pool entries as a cost lookup
+  const allPoolEntries = Object.values(WP_RECIPE_POOL).flat();
+  function lookupCost(name) {
+    const match = allPoolEntries.find(p => p.name.toLowerCase() === name.toLowerCase());
+    return match ? match.cost : null; // null = no known cost
+  }
+  function buildPool(type) {
+    const fromLibrary = allRecipes.map(r => {
+      const knownCost = lookupCost(r.name);
+      return {
+        name: r.name,
+        cals: parseInt(r.calories||r.nutrition?.calories||0)||0,
+        cost: knownCost,  // null if unknown
+        emoji: r.emoji||'🍽️',
+        tags: r.tags||[]
+      };
+    }).filter(r => r.cals > 0);
+    const fallbacks = (WP_RECIPE_POOL[type]||[]).filter(p => !fromLibrary.find(r=>r.name===p.name));
+    return [...fromLibrary, ...fallbacks];
+  }
+
+  for(const day of allDays){
+    let dayCals = 0;
+    for(const type of WP_MEAL_TYPES){
+      let pool = buildPool(type).filter(r=>[...wpSelectedTags].every(t=>r.tags.includes(t)));
+      // Filter by cost — recipes with null cost (library-only) are always affordable
+      const affordable=pool.filter(r=>r.cost===null||r.cost===0||r.cost<=budgetPerMeal*1.5);
+      if(affordable.length)pool=affordable;
+      if(!pool.length)continue;
+
+      // Filter to stay within daily calorie goal (leave ~20% buffer for other meals)
+      const remainingCals = calGoalPerDay - dayCals;
+      const mealBudgetCal = remainingCals * (type==='Snack'?0.15:type==='Breakfast'?0.25:0.35);
+      const calFit = pool.filter(r=>r.cals <= mealBudgetCal);
+      if(calFit.length) pool = calFit;
+
+      // Shuffle for variety
+      const shuffled = pool.sort(()=>Math.random()-0.5);
+      const pick = shuffled[0];
+      if(!pick) continue;
+      const pickCost = pick.cost ?? 0;
+      if(pickCost > 0 && weekCost + pickCost > budget * 1.1) continue;
+
+      await wpApiSetMeal(wk,day,type,{name:pick.name,cals:pick.cals,cost:pick.cost,emoji:pick.emoji});
+      weekCost += pickCost;
+      dayCals += pick.cals;
+    }
+  }
+
+  btn.innerHTML='✨ Generate Plan';
+  btn.disabled=false;
+  closeGenerateModal();
+  wpRender();
+  wpUpdateSummary();
+  const costStr = weekCost > 0 ? ` · Est. cost: $${weekCost.toFixed(2)}` : '';
+  showToast(`✓ Plan generated!${costStr}`);
+}
+
+// ════════════════════════════════════════════════════
+// LOCAL FALLBACK DATA
+// ════════════════════════════════════════════════════
+const LOCAL_RECIPES=[
+  {id:1,name:"Chipotle Maple Brussels Sprouts",emoji:"🥦",calories:120,protein:"4g",carbs:"18g",fat:"5g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Preheat oven to 220°C.","Halve Brussels sprouts and toss with olive oil, maple syrup, chipotle powder.","Roast 20–25 min."],tips:["Don't crowd the pan."],ingredients:["Brussels sprouts","Olive oil","Maple syrup","Chipotle powder"]},
+  {id:2,name:"Beef Tacos",emoji:"🌮",calories:310,protein:"22g",carbs:"24g",fat:"13g",tags:["dairy-free","gluten-free","no-nuts"],steps:["Season beef.","Cook 8 min.","Fill tortillas."],tips:["Use 80/20 ground beef."],ingredients:["Ground beef","Corn tortillas","Lettuce","Tomato","Salsa"]},
+  {id:3,name:"Steak",emoji:"🥩",calories:280,protein:"34g",carbs:"0g",fat:"16g",tags:["gluten-free","no-nuts"],steps:["Bring to room temp.","Season.","Sear 3–4 min per side.","Rest 5–10 min."],tips:["57°C = medium-rare."],ingredients:["Steak","Salt","Pepper","Oil","Butter","Garlic"]},
+  {id:4,name:"Sheet Pan Potatoes O'Brien",emoji:"🥔",calories:180,protein:"3g",carbs:"32g",fat:"5g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Dice and toss with oil and spices.","Roast 30–35 min."],tips:["Parboil 5 min first."],ingredients:["Potatoes","Bell peppers","Onion","Smoked paprika"]},
+  {id:5,name:"Sheet Pan Veggie Buddha Bowl",emoji:"🥗",calories:350,protein:"12g",carbs:"48g",fat:"14g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Roast veggies 25 min.","Serve over quinoa with tahini."],tips:["Roast chickpeas separately."],ingredients:["Broccoli","Chickpeas","Zucchini","Quinoa","Tahini"]},
+  {id:6,name:"Lemon Garlic Pasta Primavera",emoji:"🍜",calories:420,protein:"14g",carbs:"62g",fat:"13g",tags:["vegetarian","no-nuts"],steps:["Cook pasta.","Sauté garlic.","Toss with lemon and parmesan."],tips:["Reserve pasta water."],ingredients:["Pasta","Garlic","Lemon","Parmesan","Vegetables"]},
+  {id:7,name:"Chickpea Sweet Potato Curry",emoji:"🍛",calories:390,protein:"13g",carbs:"58g",fat:"12g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Sauté aromatics.","Add curry powder.","Simmer with coconut milk 20 min."],tips:["Add spinach at end."],ingredients:["Sweet potatoes","Chickpeas","Onion","Coconut milk","Curry powder"]},
+  {id:8,name:"Zucchini Noodle Stir Fry",emoji:"🥒",calories:200,protein:"8g",carbs:"16g",fat:"12g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Spiralise zucchini.","Stir-fry in sesame oil.","Add soy sauce."],tips:["Pat dry first."],ingredients:["Zucchini","Sesame oil","Garlic","Soy sauce"]},
+  {id:9,name:"Spinach & Feta Stuffed Peppers",emoji:"🍅",calories:260,protein:"11g",carbs:"22g",fat:"14g",tags:["vegetarian","gluten-free","no-nuts"],steps:["Fill peppers.","Bake 30 min."],tips:["Swap rice for quinoa."],ingredients:["Bell peppers","Spinach","Feta","Rice","Garlic"]},
+  {id:10,name:"Sweet Potato Black Bean Bowls",emoji:"🫑",calories:370,protein:"14g",carbs:"56g",fat:"10g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Roast sweet potatoes.","Warm black beans.","Assemble."],tips:["Great for meal prep."],ingredients:["Sweet potatoes","Black beans","Rice","Avocado","Salsa"]},
+  {id:11,name:"Lentil Vegetable Soup",emoji:"🧄",calories:290,protein:"16g",carbs:"44g",fat:"5g",tags:["vegetarian","vegan","dairy-free","gluten-free","no-nuts"],steps:["Sauté vegetables.","Add lentils and broth.","Simmer 25–30 min."],tips:["Blend half for creaminess."],ingredients:["Red lentils","Onion","Carrots","Celery","Vegetable broth"]},
+  {id:12,name:"Avocado Toast Platter",emoji:"🥑",calories:310,protein:"8g",carbs:"28g",fat:"20g",tags:["vegetarian","vegan","dairy-free","no-nuts"],steps:["Toast sourdough.","Mash avocado.","Top with tomatoes."],tips:["Don't skip the lemon."],ingredients:["Sourdough","Avocados","Lemon","Cherry tomatoes"]},
+];
+
+init();
+</script>
+</body>
+</html>
